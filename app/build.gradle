@@ -6,8 +6,8 @@ plugins {
 android {
     namespace 'com.github.cvzi.darkmodewallpaper'
     defaultConfig {
-        versionName '1.9.3-haoke.3'
-        versionCode 70
+        versionName '1.9.3-haoke.4'
+        versionCode 71
         applicationId 'com.github.cvzi.darkmodewallpaper.haoke'
         minSdk libs.versions.sdk.min.get().toInteger()
         compileSdk libs.versions.sdk.compile.get().toInteger()

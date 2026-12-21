@@ -228,6 +228,44 @@ class HaokeFormalReleaseUnitTest {
     }
 
     @Test
+    fun haokeUpdateChecker_verifiesRealLiveServerEnvelopeInterop() {
+        val liveEnvelope = """{"algorithm":"Ed25519","keyId":"haoke-updates-000ef7a45a5a58d5","payload":"eyJzY2hlbWFWZXJzaW9uIjoxLCJhcHBsaWNhdGlvbklkIjoiY29tLmdpdGh1Yi5jdnppLmRhcmttb2Rld2FsbHBhcGVyLmhhb2tlIiwiY2hhbm5lbCI6InN0YWJsZSIsInJldmlzaW9uIjoxLCJpc3N1ZWRBdCI6IjIwMjYtMTItMjFUMTA6MTE6MTAuMjU0WiIsImV4cGlyZXNBdCI6IjIwMjYtMTItMjJUMTA6MTE6MTAuMjU0WiIsInN0YXR1cyI6InB1Ymxpc2hlZCIsInJlbGVhc2UiOnsicmVsZWFzZUlkIjoiYW5kcm9pZC0xLTktMy1oYW9rZS0zLXZjNzAiLCJzb2Z0d2FyZUlkIjoiMDFiZjM4Y2MwZjg2OWFiMyIsInZlcnNpb25Db2RlIjo3MCwidmVyc2lvbk5hbWUiOiIxLjkuMy1oYW9rZS4zIiwicHVibGlzaGVkQXQiOiIyMDI2LTEyLTIxVDEwOjExOjEwLjI1NFoiLCJub3RlcyI6eyJ6aCI6IjEuOS4zLWhhb2tlLjMg5q2j5byP54mI77ya5YWo5paw44CM5p6B566A5pm056m644CN5Y6f55SfIE1hdGVyaWFsIDMg55WM6Z2i5LiO6YWN5aWX6Ieq6YCC5bqU5Zu+5qCH77yM5a6M5pW05Lit6Iux5Y+M6K+t77yM5paw5aKe5aSc6Ze05oqk55y86aKE6K6+44CB56a757q/5aSp5paH5pel5Ye65pel6JC944CB5Zub5pe25q615aSp6Imy44CB5aSa5Zu+6L2u5pKt44CB5Y+M5b+r5o2356OB6LS044CB6Kej6ZSB5Yqo5pWI5LiO5pys5ZywIFpJUCDlpIfku73mgaLlpI3vvIzlubbmjqXlhaXmtannp5EgRWQyNTUxOSDnrb7lkI3mm7TmlrDmo4Dmn6XjgIIiLCJlbiI6IjEuOS4zLWhhb2tlLjMgRm9ybWFsIFJlbGVhc2U6IE5ldyBEYXlsaWdodCBFZGl0b3JpYWwgTWluaW1hbCBNYXRlcmlhbCAzIFVJICYgYWRhcHRpdmUgaWNvbiwgZnVsbCBDaGluZXNlL0VuZ2xpc2ggVUksIDkgb2ZmbGluZSBmZWF0dXJlcyAobmlnaHQgcHJlc2V0cywgb2ZmbGluZSBzb2xhciBzdW5yaXNlL3N1bnNldCwgNC1wZXJpb2Qgc2t5LCBtdWx0aS1pbWFnZSBzbGlkZXNob3csIGR1YWwgUXVpY2sgU2V0dGluZ3MgdGlsZXMsIHVubG9jayBhbmltYXRpb25zICYgbG9jYWwgWklQIGJhY2t1cC9yZXN0b3JlKSwgcGx1cyBzaWduZWQgSGFva2UgRWQyNTUxOSB1cGRhdGUgY2hlY2suIn0sInBhZ2VVcmwiOiJodHRwczovL2hhb2tlLm9yZy9zb2Z0d2FyZS8wMWJmMzhjYzBmODY5YWIzL3JlbGVhc2VzL2FuZHJvaWQtMS05LTMtaGFva2UtMy12YzcwIiwiYXBrU2hhMjU2IjoiM2Q4YTg4NDE2NDZhNmU5NWNlYjZkODAyNjhmOGVmYzVmMWUyZDdjYjU0MjFlMjU3ZDcyZDI1MTQ4Nzg1MjY5OSIsImNlcnRpZmljYXRlU2hhMjU2IjoiYmQ2NThlNDFkYWE1YTRkZWYxODE1ZjdiOGZhZjMwZTdlMTQyMzJmOTdmMDExMjhjYTkzMjcxYWQ2YmE1ODBkZiIsInNpemVCeXRlcyI6MzA0NzA3MCwibWluU2RrIjoyOSwiYWJpcyI6WyJhcm02NC12OGEiLCJhcm1lYWJpLXY3YSIsIng4NiIsIng4Nl82NCJdfX0=","signature":"KdomUG6s6Y5golTDzMdGiyuQurzqryEd/Z5TiR/urVuBk4Hah4CHpn8RRWUrLn/rWaQKMWJZqAR6gDQUpbJJDg=="}""".toByteArray(StandardCharsets.UTF_8)
+
+        val now = Instant.parse("2026-12-21T10:30:00Z")
+        val realCert = "bd658e41daa5a4def1815f7b8faf30e7e14232f97f01128ca93271ad6ba580df"
+        val olderInstalled = HaokeUpdateChecker.InstalledIdentity(
+            applicationId = "com.github.cvzi.darkmodewallpaper.haoke",
+            channel = "stable",
+            versionCode = 69L,
+            signingCertSha256 = realCert,
+            sdkInt = 31,
+            supportedAbis = listOf("arm64-v8a", "armeabi-v7a")
+        )
+        val (outOlder, cpOlder) = HaokeUpdateChecker.verifyEnvelope(
+            envelopeBytes = liveEnvelope,
+            identity = olderInstalled,
+            checkpoints = HaokeUpdateChecker.StoredCheckpoints(),
+            nowUtc = now
+        )
+        assertTrue("Expected UpdateAvailable for live server envelope, got $outOlder", outOlder is HaokeUpdateChecker.CheckOutcome.UpdateAvailable)
+        val rel = (outOlder as HaokeUpdateChecker.CheckOutcome.UpdateAvailable).release
+        assertEquals(70L, rel.versionCode)
+        assertEquals("1.9.3-haoke.3", rel.versionName)
+        assertEquals("https://haoke.org/software/01bf38cc0f869ab3/releases/android-1-9-3-haoke-3-vc70", rel.versionPageUrl)
+        assertEquals(3047070L, rel.artifactSize)
+        assertEquals(1L, cpOlder?.first)
+
+        val currentInstalled = olderInstalled.copy(versionCode = 71L)
+        val (outCurrent, _) = HaokeUpdateChecker.verifyEnvelope(
+            envelopeBytes = liveEnvelope,
+            identity = currentInstalled,
+            checkpoints = HaokeUpdateChecker.StoredCheckpoints(),
+            nowUtc = now
+        )
+        assertEquals(HaokeUpdateChecker.CheckOutcome.UpToDate, outCurrent)
+    }
+
+    @Test
     fun solarCalculator_beijingWinterSolsticeAndSydneySummerSanity() {
         val date = LocalDate.of(2026, 12, 21)
         val beijing = SolarCalculator.calculate(39.9042, 116.4074, date, ZoneId.of("Asia/Shanghai"))

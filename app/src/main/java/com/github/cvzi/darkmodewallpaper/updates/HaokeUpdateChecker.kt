@@ -309,7 +309,8 @@ object HaokeUpdateChecker {
                 if (relVersionCode <= 0L || relVersionName.isEmpty()) {
                     return CheckOutcome.Failed("invalid_version") to null
                 }
-                val certSha = releaseObj.optString("signingCertificateSha256", "")
+                val certSha = releaseObj.optString("certificateSha256", "")
+                    .ifBlank { releaseObj.optString("signingCertificateSha256", "") }
                     .lowercase(Locale.ROOT).replace(":", "").trim()
                 if (identity.signingCertSha256.isEmpty() || certSha != identity.signingCertSha256.lowercase(Locale.ROOT)) {
                     return CheckOutcome.Failed("signing_cert_mismatch") to null
@@ -325,7 +326,9 @@ object HaokeUpdateChecker {
                         return CheckOutcome.UpToDate to newCheckpoint
                     }
                 }
-                val pageUrl = releaseObj.optString("versionPageUrl", "").trim()
+                val pageUrl = releaseObj.optString("pageUrl", "")
+                    .ifBlank { releaseObj.optString("versionPageUrl", "") }
+                    .trim()
                 if (!isTrustedHaokeUrl(pageUrl)) {
                     return CheckOutcome.Failed("untrusted_url") to null
                 }
@@ -335,6 +338,10 @@ object HaokeUpdateChecker {
                 val notesObj = releaseObj.optJSONObject("notes")
                 val notesZh = notesObj?.optString("zh", "") ?: releaseObj.optString("releaseNotes", "")
                 val notesEn = notesObj?.optString("en", "") ?: releaseObj.optString("releaseNotesEn", notesZh)
+                val artifactSha = releaseObj.optString("apkSha256", "")
+                    .ifBlank { releaseObj.optString("artifactSha256", "") }
+                val artifactSize = releaseObj.optLong("sizeBytes", -1L)
+                    .let { if (it >= 0L) it else releaseObj.optLong("artifactSize", 0L) }
                 val release = UpdateRelease(
                     releaseId = releaseObj.optString("releaseId", relVersionName),
                     softwareId = swId,
@@ -343,8 +350,8 @@ object HaokeUpdateChecker {
                     notesZh = notesZh,
                     notesEn = notesEn,
                     versionPageUrl = pageUrl,
-                    artifactSha256 = releaseObj.optString("artifactSha256", ""),
-                    artifactSize = releaseObj.optLong("artifactSize", 0L)
+                    artifactSha256 = artifactSha,
+                    artifactSize = artifactSize
                 )
                 return CheckOutcome.UpdateAvailable(release) to newCheckpoint
             }
