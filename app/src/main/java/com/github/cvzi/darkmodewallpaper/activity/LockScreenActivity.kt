@@ -1,6 +1,6 @@
 /*  DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
     Copyright © 2021 cuzi@openmail.cc
-    Haoke Community Optimization additions Copyright © 2026 Haoke Tools
+    Haoke Community Optimization (Style B Editorial Minimal) Copyright © 2026 Haoke Tools
 
     This file is part of DarkModeLiveWallpaper.
 
@@ -21,9 +21,9 @@ package com.github.cvzi.darkmodewallpaper.activity
 
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.core.view.isVisible
 import com.github.cvzi.darkmodewallpaper.DarkWallpaperService
 import com.github.cvzi.darkmodewallpaper.OnSeekBarProgress
 import com.github.cvzi.darkmodewallpaper.R
@@ -40,6 +40,11 @@ open class LockScreenActivity : MainActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        binding.buttonHeaderBack.isVisible = true
+        binding.textViewPageTitle.setText(R.string.button_lock_screen_settings)
+        binding.buttonHeaderProfiles.isVisible = false
+        binding.buttonMoreSettings.isVisible = false
+
         binding.switchSeparateLockScreen.setOnCheckedChangeListener { _, isChecked ->
             preferencesGlobal.separateLockScreen = isChecked
             DarkWallpaperService.lockScreenSettingsChanged()
@@ -52,9 +57,9 @@ open class LockScreenActivity : MainActivity() {
         ArrayAdapter.createFromResource(
             this,
             R.array.unlock_animation_style_values,
-            android.R.layout.simple_spinner_item
+            R.layout.item_spinner_editorial
         ).also { adapter ->
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            adapter.setDropDownViewResource(R.layout.item_spinner_editorial_dropdown)
             binding.spinnerUnlockAnimStyle.adapter = adapter
             binding.spinnerUnlockAnimStyle.setSelection(preferencesGlobal.unlockAnimationStyle.ordinal)
             binding.spinnerUnlockAnimStyle.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -84,21 +89,19 @@ open class LockScreenActivity : MainActivity() {
         super.onResume()
 
         binding.apply {
-            tableRowButtonLockScreenSettings.removeAllViews()
-            tableRowButtonApplyWallpaper.removeAllViews()
-            textViewLockScreenDescription.visibility = View.VISIBLE
-            cardViewLockScreenSwitch.visibility = View.VISIBLE
-            cardViewDay.layoutParams = (cardViewDay.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                topMargin = (8 * resources.displayMetrics.density).toInt()
-            }
-            imageViewLockSymbolDay.visibility = View.VISIBLE
-            imageViewLockSymbolNight.visibility = View.VISIBLE
-            tableRowSwitchZoom.visibility = View.GONE
+            buttonLockScreenSettings.isVisible = false
+            dividerQuickLinksVertical.isVisible = false
+            buttonApplyWallpaper.isVisible = false
+            spaceBottomBarGap.isVisible = false
 
-            switchAnimateFromLockScreen.isChecked =
-                preferencesGlobal.animateFromLockScreen
-            switchSeparateLockScreen.isChecked =
-                preferencesGlobal.separateLockScreen
+            textViewLockScreenDescription.isVisible = true
+            cardViewLockScreenSwitch.isVisible = true
+            imageViewLockSymbolDay.isVisible = true
+            imageViewLockSymbolNight.isVisible = true
+            tableRowSwitchZoom.isVisible = false
+
+            switchAnimateFromLockScreen.isChecked = preferencesGlobal.animateFromLockScreen
+            switchSeparateLockScreen.isChecked = preferencesGlobal.separateLockScreen
             spinnerUnlockAnimStyle.setSelection(preferencesGlobal.unlockAnimationStyle.ordinal)
             val dur = preferencesGlobal.unlockAnimationDurationMs
             seekBarUnlockDuration.progress = (dur - 150).coerceIn(0, 450)
@@ -106,5 +109,4 @@ open class LockScreenActivity : MainActivity() {
             switchKeepLockInMemory.isChecked = preferencesGlobal.keepLockScreenInMemory
         }
     }
-
 }

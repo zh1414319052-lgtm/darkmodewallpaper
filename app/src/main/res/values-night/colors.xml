@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Style B: 极简晴空 — Harmonious Deep Editorial Dark Counterpart -->
+    <color name="editorial_canvas">#111316</color>
+    <color name="editorial_surface">#1A1D22</color>
+    <color name="editorial_surface_subtle">#252A33</color>
+    <color name="editorial_input_bg">#22262E</color>
+    <color name="editorial_bar_bg">#F7111316</color>
+    <color name="editorial_border">#2B303A</color>
+    <color name="editorial_border_control">#3C4352</color>
+    <color name="editorial_text_primary">#F3F4F6</color>
+    <color name="editorial_text_secondary">#9CA3AF</color>
+    <color name="editorial_text_muted">#6B7280</color>
+    <color name="editorial_accent_day">#F59E0B</color>
+    <color name="editorial_accent_night">#7B8CFF</color>
+    <color name="editorial_accent_night_soft">#22294A</color>
+    <color name="editorial_cta_bg">#F3F4F6</color>
+    <color name="editorial_cta_text">#141619</color>
+    <color name="editorial_ripple">#22FFFFFF</color>
+    <color name="editorial_ripple_on_dark">#22141619</color>
+    <color name="editorial_switch_track_off">#383F4E</color>
+    <color name="editorial_switch_track_on">#6374F5</color>
+    <color name="editorial_switch_thumb">#FFFFFF</color>
+    <color name="editorial_danger">#F87171</color>
+    <color name="editorial_preview_placeholder">#22262E</color>
+    <color name="icon_editorial_bg">#F6F6F3</color>
+
+    <color name="secondary_variant">#1A1D22</color>
+</resources>

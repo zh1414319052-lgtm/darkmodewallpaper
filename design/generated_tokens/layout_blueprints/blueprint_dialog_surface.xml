@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from .haoke-ui.json board="dialog_surface" (360x792 dp) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/board_dialog_surface_bg">
+    <View android:id="@+id/dialog_surface_dlg_card" android:layout_width="304dp" android:layout_height="244dp" android:layout_marginStart="28dp" android:layout_marginTop="240dp" android:background="@drawable/bg_dialog_surface_dlg_card" />
+    <TextView android:id="@+id/dialog_surface_dlg_title" android:layout_width="264dp" android:layout_height="26dp" android:layout_marginStart="48dp" android:layout_marginTop="260dp" android:gravity="start|center_vertical" android:text="切换规则设置" android:textSize="@dimen/dialog_surface_dlg_title_text_sp" android:textColor="@color/dialog_surface_dlg_title_text_color" android:textStyle="bold" />
+    <TextView android:id="@+id/dialog_surface_dlg_body" android:layout_width="264dp" android:layout_height="48dp" android:layout_marginStart="48dp" android:layout_marginTop="296dp" android:gravity="start|top" android:text="选择壁纸自动切换方式，本地离线计算无需网络或定位权限。" android:textSize="@dimen/dialog_surface_dlg_body_text_sp" android:textColor="@color/dialog_surface_dlg_body_text_color" />
+    <View android:id="@+id/dialog_surface_dlg_btn_cancel" android:layout_width="90dp" android:layout_height="40dp" android:layout_marginStart="124dp" android:layout_marginTop="424dp" android:background="@drawable/bg_dialog_surface_dlg_btn_cancel" />
+    <TextView android:id="@+id/dialog_surface_dlg_btn_cancel_txt" android:layout_width="90dp" android:layout_height="22dp" android:layout_marginStart="124dp" android:layout_marginTop="433dp" android:gravity="center_horizontal|center_vertical" android:text="取消" android:textSize="@dimen/dialog_surface_dlg_btn_cancel_txt_text_sp" android:textColor="@color/dialog_surface_dlg_btn_cancel_txt_text_color" android:textStyle="bold" />
+    <View android:id="@+id/dialog_surface_dlg_btn_ok" android:layout_width="90dp" android:layout_height="40dp" android:layout_marginStart="224dp" android:layout_marginTop="424dp" android:background="@drawable/bg_dialog_surface_dlg_btn_ok" />
+    <TextView android:id="@+id/dialog_surface_dlg_btn_ok_txt" android:layout_width="90dp" android:layout_height="22dp" android:layout_marginStart="224dp" android:layout_marginTop="433dp" android:gravity="center_horizontal|center_vertical" android:text="确定" android:textSize="@dimen/dialog_surface_dlg_btn_ok_txt_text_sp" android:textColor="@color/dialog_surface_dlg_btn_ok_txt_text_color" android:textStyle="bold" />
+</FrameLayout>

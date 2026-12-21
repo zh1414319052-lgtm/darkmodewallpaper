@@ -25,12 +25,15 @@ import android.graphics.Bitmap
 import android.graphics.BlendMode
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.util.Log
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import android.view.ViewOutlineProvider
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.withSave
 import com.github.cvzi.darkmodewallpaper.R
 import com.github.cvzi.darkmodewallpaper.blur
@@ -62,9 +65,15 @@ class PreviewView @JvmOverloads constructor(
     }
 
     private val overlayPaint = Paint()
+    private val placeholderPaint = Paint()
     private val textPaint = Paint()
     private val bitmapPaint = Paint()
     private val clippingPaint = Paint()
+    var cornerRadiusDp: Float = 14f
+        set(value) {
+            field = value
+            applyOutlineClip()
+        }
     private var bitmap: Bitmap? = null
     private var cachedBlurBitmap: Bitmap? = null
     private var cachedBlurSource: Bitmap? = null
@@ -105,11 +114,31 @@ class PreviewView @JvmOverloads constructor(
 
     init {
         overlayPaint.style = Paint.Style.FILL
+        placeholderPaint.style = Paint.Style.FILL
+        placeholderPaint.color = ContextCompat.getColor(context, R.color.editorial_preview_placeholder)
         textPaint.isAntiAlias = true
-        textPaint.color = Color.BLACK
+        textPaint.color = ContextCompat.getColor(context, R.color.editorial_text_secondary)
+        textPaint.textAlign = Paint.Align.CENTER
         clippingPaint.color = 0x88777777.toInt()
         clippingPaint.strokeWidth = 3f
         clippingPaint.blendMode = BlendMode.PLUS
+        applyOutlineClip()
+    }
+
+    private fun applyOutlineClip() {
+        val radiusPx = cornerRadiusDp * resources.displayMetrics.density
+        if (radiusPx > 0.5f) {
+            clipToOutline = true
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, radiusPx)
+                }
+            }
+        } else {
+            clipToOutline = false
+            outlineProvider = ViewOutlineProvider.BACKGROUND
+        }
+        invalidateOutline()
     }
 
     var color = 0x78FF0000
@@ -411,6 +440,7 @@ class PreviewView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         overlayPaint.color = color
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), placeholderPaint)
 
         if (file == null) {
             bitmap = null
@@ -420,18 +450,18 @@ class PreviewView @JvmOverloads constructor(
             loadFile()
             canvas.drawText(
                 context.getString(R.string.preview_loading),
-                5f,
+                width / 2f,
                 height / 2f,
                 textPaint.apply {
-                    textSize = width / 10f
+                    textSize = (width / 9.5f).coerceIn(11f * resources.displayMetrics.density, 14f * resources.displayMetrics.density)
                 })
         } else if (errorLoadingFile != null) {
             canvas.drawText(
                 errorLoadingFile ?: context.getString(R.string.preview_error),
-                5f,
+                width / 2f,
                 height / 2f,
                 textPaint.apply {
-                    textSize = width / 10f
+                    textSize = (width / 9.5f).coerceIn(11f * resources.displayMetrics.density, 14f * resources.displayMetrics.density)
                 })
         }
 

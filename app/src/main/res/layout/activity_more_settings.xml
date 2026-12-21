@@ -1,42 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/editorial_canvas"
     tools:context=".activity.MoreSettingsActivity">
+
+    <View
+        android:id="@+id/statusBarSpacer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/editorial_canvas"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
         android:id="@+id/scrollViewMoreSettings"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false">
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/statusBarSpacer">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:paddingBottom="24dp">
 
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
+            <!-- Editorial Sub-Page Header -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
+
+                <ImageButton
+                    android:id="@+id/buttonBackMore"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_editorial_icon_circle"
+                    android:contentDescription="@string/preview_close"
+                    android:padding="10dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_ed_back" />
 
                 <TextView
                     android:id="@+id/textView3"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
                     android:accessibilityHeading="true"
-                    android:padding="14dp"
                     android:text="@string/button_more_settings"
+                    android:textColor="@color/editorial_text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Power Save & Memory Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingEnd="10dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:labelFor="@id/toggleButtonPowerSaveNight"
+                                android:text="@string/setting_power_save_heading"
+                                android:textColor="@color/editorial_text_primary"
+                                android:textSize="14.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/setting_power_save_description"
+                                android:textColor="@color/editorial_text_secondary"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/toggleButtonPowerSaveNight"
+                            style="@style/Widget.Editorial.Switch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="@color/editorial_border" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingEnd="10dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:labelFor="@id/toggleButtonKeepLockMemory"
+                                android:text="@string/setting_keep_lock_memory_heading"
+                                android:textColor="@color/editorial_text_primary"
+                                android:textSize="14.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/setting_keep_lock_memory_description"
+                                android:textColor="@color/editorial_text_secondary"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/toggleButtonKeepLockMemory"
+                            style="@style/Widget.Editorial.Switch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="@color/editorial_border" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingEnd="10dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:labelFor="@id/toggleButtonClearMemory"
+                                android:text="@string/setting_clear_memory_heading"
+                                android:textColor="@color/editorial_text_primary"
+                                android:textSize="14.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/setting_clear_memory_description"
+                                android:textColor="@color/editorial_text_secondary"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/toggleButtonClearMemory"
+                            style="@style/Widget.Editorial.Switch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+                </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+            <!-- Wallpaper Color Reporting Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -51,156 +222,82 @@
                         android:accessibilityHeading="true"
                         android:labelFor="@id/toggleButtonNotifyColorsImmediately"
                         android:text="@string/setting_inform_new_wallpaper_colors_heading"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="14.5sp"
                         android:textStyle="bold" />
 
                     <ToggleButton
                         android:id="@+id/toggleButtonNotifyColorsImmediately"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_height="34dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_editorial_toggle_chip"
+                        android:paddingHorizontal="14dp"
                         android:text=""
+                        android:textAllCaps="false"
+                        android:textColor="@color/toggle_chip_text"
                         android:textOff="@string/setting_inform_new_wallpaper_colors_toggle_wait"
-                        android:textOn="@string/setting_inform_new_wallpaper_colors_toggle_immediately" />
+                        android:textOn="@string/setting_inform_new_wallpaper_colors_toggle_immediately"
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/textView"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_inform_new_wallpaper_colors_description" />
+                        android:layout_marginTop="6dp"
+                        android:text="@string/setting_inform_new_wallpaper_colors_description"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12.5sp" />
 
-                    <TextView
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="@color/editorial_border" />
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:accessibilityHeading="true"
-                        android:labelFor="@id/toggleButtonNotifyColors"
-                        android:text="@string/setting_inform_wallpaper_colors_heading"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <ToggleButton
-                        android:id="@+id/toggleButtonNotifyColors"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text=""
-                        android:textOff="@string/scrolling_mode_value_off"
-                        android:textOn="@string/scrolling_mode_value_on" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingEnd="10dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_inform_wallpaper_colors_description" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:labelFor="@id/toggleButtonNotifyColors"
+                                android:text="@string/setting_inform_wallpaper_colors_heading"
+                                android:textColor="@color/editorial_text_primary"
+                                android:textSize="14.5sp"
+                                android:textStyle="bold" />
 
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/setting_inform_wallpaper_colors_description"
+                                android:textColor="@color/editorial_text_secondary"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/toggleButtonNotifyColors"
+                            style="@style/Widget.Editorial.Switch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:accessibilityHeading="true"
-                        android:labelFor="@id/toggleButtonClearMemory"
-                        android:text="@string/setting_clear_memory_heading"
-                        android:textStyle="bold" />
-
-                    <ToggleButton
-                        android:id="@+id/toggleButtonClearMemory"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text=""
-                        android:textOff="@string/scrolling_mode_value_off"
-                        android:textOn="@string/scrolling_mode_value_on" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_clear_memory_description" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:accessibilityHeading="true"
-                        android:labelFor="@id/toggleButtonKeepLockMemory"
-                        android:text="@string/setting_keep_lock_memory_heading"
-                        android:textStyle="bold" />
-
-                    <ToggleButton
-                        android:id="@+id/toggleButtonKeepLockMemory"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text=""
-                        android:textOff="@string/scrolling_mode_value_off"
-                        android:textOn="@string/scrolling_mode_value_on" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_keep_lock_memory_description" />
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:accessibilityHeading="true"
-                        android:labelFor="@id/toggleButtonPowerSaveNight"
-                        android:text="@string/setting_power_save_heading"
-                        android:textStyle="bold" />
-
-                    <ToggleButton
-                        android:id="@+id/toggleButtonPowerSaveNight"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text=""
-                        android:textOff="@string/scrolling_mode_value_off"
-                        android:textOn="@string/scrolling_mode_value_on" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_power_save_description" />
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+            <!-- Custom WallpaperColors Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -213,24 +310,36 @@
                         android:layout_height="wrap_content"
                         android:accessibilityHeading="true"
                         android:text="@string/setting_manual_colors_heading"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="14.5sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_manual_colors_description" />
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/setting_manual_colors_description"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12.5sp" />
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/buttonInsertCurrent"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setting_button_insert_current_values" />
+                        android:layout_height="40dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_editorial_pill_outline"
+                        android:stateListAnimator="@null"
+                        android:text="@string/setting_button_insert_current_values"
+                        android:textAllCaps="false"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="13.5sp" />
 
                     <HorizontalScrollView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fillViewport="true">
+                        android:fillViewport="true"
+                        android:scrollbars="none">
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -260,46 +369,67 @@
                                 layout="@layout/layout_wallpaper_colors"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content" />
-
                         </LinearLayout>
                     </HorizontalScrollView>
 
-                    <Button
-                        android:id="@+id/buttonNotifyColorsChanged"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="@string/setting_button_apply" />
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/buttonNotifyColorsChanged"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_editorial_cta_primary"
+                            android:stateListAnimator="@null"
+                            android:text="@string/setting_button_apply"
+                            android:textAllCaps="false"
+                            android:textColor="@color/editorial_cta_text"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/buttonResetColors"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_editorial_pill_outline"
+                            android:stateListAnimator="@null"
+                            android:text="@string/setting_button_reset_colors"
+                            android:textAllCaps="false"
+                            android:textColor="@color/editorial_text_primary"
+                            android:textSize="13.5sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/textViewAndroid31"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_android31_hints_explanation" />
+                        android:layout_marginTop="10dp"
+                        android:text="@string/setting_android31_hints_explanation"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/textViewLinkAndroidReference"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="6dp"
-                        android:text="@string/setting_android_reference_html" />
-
-                    <Button
-                        android:id="@+id/buttonResetColors"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/setting_button_reset_colors" />
-
+                        android:layout_marginTop="6dp"
+                        android:text="@string/setting_android_reference_html"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12sp" />
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+            <!-- Ambient Light Sensor Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -307,49 +437,62 @@
                     android:orientation="vertical"
                     android:padding="14dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:accessibilityHeading="true"
-                        android:labelFor="@id/toggleButtonLuxThreshold"
-                        android:text="@string/setting_lux_heading"
-                        android:textStyle="bold" />
-
-                    <ToggleButton
-                        android:id="@+id/toggleButtonLuxThreshold"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text=""
-                        android:textOff="@string/scrolling_mode_value_off"
-                        android:textOn="@string/scrolling_mode_value_on" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_lux_description" />
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                            android:labelFor="@id/toggleButtonLuxThreshold"
+                            android:text="@string/setting_lux_heading"
+                            android:textColor="@color/editorial_text_primary"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/toggleButtonLuxThreshold"
+                            style="@style/Widget.Editorial.Switch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/setting_lux_description"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12.5sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
                         <EditText
                             android:id="@+id/editTextLuxThreshold"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ems="3"
+                            android:layout_width="56dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_editorial_input"
                             android:enabled="false"
+                            android:gravity="center"
                             android:inputType="number"
-                            android:text="" />
+                            android:text=""
+                            android:textColor="@color/editorial_text_primary"
+                            android:textSize="13sp" />
 
                         <SeekBar
                             android:id="@+id/seekBarLuxThreshold"
-                            style="@style/Widget.AppCompat.SeekBar.Discrete"
                             android:layout_width="0dp"
                             android:layout_height="36dp"
+                            android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:max="200"
                             android:progress="0" />
@@ -358,36 +501,79 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="@string/setting_lux_current_value" />
+                        android:layout_marginTop="8dp"
+                        android:text="@string/setting_lux_current_value"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12.5sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <EditText
                             android:id="@+id/editTextCurrentLux"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ems="3"
+                            android:layout_width="56dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_editorial_input"
                             android:enabled="false"
+                            android:gravity="center"
                             android:inputType="number"
-                            android:text="" />
+                            android:text=""
+                            android:textColor="@color/editorial_text_primary"
+                            android:textSize="13sp" />
 
                         <ProgressBar
                             android:id="@+id/seekBarCurrentLux"
                             style="@android:style/Widget.ProgressBar.Horizontal"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:max="200"
                             android:progress="0" />
                     </LinearLayout>
-
                 </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
+            <!-- About & Check Updates Quick Row -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
+
+                <LinearLayout
+                    android:id="@+id/rowOpenAboutFromSettings"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_editorial_row_ripple"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ed_info" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/about"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ed_chevron_right" />
+                </LinearLayout>
             </androidx.cardview.widget.CardView>
 
         </LinearLayout>

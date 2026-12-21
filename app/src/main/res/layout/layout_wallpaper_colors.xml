@@ -9,36 +9,38 @@
 
     <com.google.android.material.switchmaterial.SwitchMaterial
         android:id="@+id/switchUseCustomColors"
-        android:layout_width="124dp"
+        style="@style/Widget.Editorial.Switch"
+        android:layout_width="128dp"
         android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:text="@string/setting_colors_home_day" />
+        android:minHeight="44dp"
+        android:text="@string/setting_colors_home_day"
+        android:textColor="@color/editorial_text_primary"
+        android:textSize="12.5sp" />
 
     <LinearLayout
         android:id="@+id/linearLayoutColorViews"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="6dp"
         android:orientation="horizontal">
 
         <View
             android:id="@+id/viewColorPrimary"
-            android:layout_width="20pt"
-            android:layout_height="12pt"
+            android:layout_width="28dp"
+            android:layout_height="22dp"
             android:contentDescription="@string/setting_color_primary" />
 
         <View
             android:id="@+id/viewColorSecondary"
-            android:layout_width="20pt"
-            android:layout_height="12pt"
+            android:layout_width="28dp"
+            android:layout_height="22dp"
             android:contentDescription="@string/setting_color_secondary" />
 
         <View
             android:id="@+id/viewColorTertiary"
-            android:layout_width="20pt"
-            android:layout_height="12pt"
+            android:layout_width="28dp"
+            android:layout_height="22dp"
             android:contentDescription="@string/setting_color_tertiary" />
-
     </LinearLayout>
 
     <ToggleButton
@@ -46,7 +48,7 @@
         style="@style/WallpaperHintToggle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="6dp"
         android:textOff="@string/setting_hint_light_text"
         android:textOn="@string/setting_hint_dark_text" />
 
@@ -55,7 +57,7 @@
         style="@style/WallpaperHintToggle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="2dp"
+        android:layout_marginStart="4dp"
         android:textOff="@string/setting_hint_light_theme"
         android:textOn="@string/setting_hint_dark_theme" />
 

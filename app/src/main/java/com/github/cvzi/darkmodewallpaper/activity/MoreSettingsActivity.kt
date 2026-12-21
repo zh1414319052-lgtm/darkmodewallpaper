@@ -1,5 +1,6 @@
 /*  DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
     Copyright © 2021 cuzi@openmail.cc
+    Haoke Community Optimization (Style B Editorial Minimal) Copyright © 2026 Haoke Tools
 
     This file is part of DarkModeLiveWallpaper.
 
@@ -18,11 +19,11 @@
 */
 package com.github.cvzi.darkmodewallpaper.activity
 
-import android.app.AlertDialog
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
 import android.content.DialogInterface
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Shader
@@ -33,7 +34,6 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
-import android.view.MenuItem
 import android.widget.SeekBar
 import android.widget.Toast
 import android.widget.ToggleButton
@@ -49,7 +49,10 @@ import com.github.cvzi.darkmodewallpaper.Preferences
 import com.github.cvzi.darkmodewallpaper.R
 import com.github.cvzi.darkmodewallpaper.StaticDayAndNightProvider
 import com.github.cvzi.darkmodewallpaper.WallpaperColorsEditor
+import com.github.cvzi.darkmodewallpaper.applyEditorialSystemBars
+import com.github.cvzi.darkmodewallpaper.applyStatusBarSpacerHeight
 import com.github.cvzi.darkmodewallpaper.applySystemBarsPadding
+import com.github.cvzi.darkmodewallpaper.attachEditorialPressFeedback
 import com.github.cvzi.darkmodewallpaper.checkeredBackground
 import com.github.cvzi.darkmodewallpaper.colorChooserDialog
 import com.github.cvzi.darkmodewallpaper.databinding.ActivityMoreSettingsBinding
@@ -59,6 +62,7 @@ import com.github.cvzi.darkmodewallpaper.safeDismiss
 import com.github.cvzi.darkmodewallpaper.setHtmlText
 import com.github.cvzi.darkmodewallpaper.supportsDarkText
 import com.github.cvzi.darkmodewallpaper.supportsDarkTheme
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -66,14 +70,13 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Advanced/More settings
+ * Advanced/More settings (Style B Editorial Minimal)
  */
 class MoreSettingsActivity : AppCompatActivity() {
     private lateinit var preferencesGlobal: Preferences
     private lateinit var imageProvider: StaticDayAndNightProvider
     private lateinit var binding: ActivityMoreSettingsBinding
     private lateinit var checkeredBackground: BitmapDrawable
-    private var defaultButtonTextColor: Int = Color.BLACK
 
     override fun attachBaseContext(newBase: Context?) {
         super.attachBaseContext(newBase?.let { AppLanguageHelper.wrap(it) })
@@ -82,23 +85,29 @@ class MoreSettingsActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         AppLanguageHelper.applyToDefaultLocale()
         super.onConfigurationChanged(newConfig)
+        applyEditorialSystemBars()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppLanguageHelper.applyToDefaultLocale()
         super.onCreate(savedInstanceState)
+        applyEditorialSystemBars()
+
         preferencesGlobal = Preferences(this, R.string.pref_file)
         imageProvider = StaticDayAndNightProvider(this)
 
         binding = ActivityMoreSettingsBinding.inflate(layoutInflater)
-
         setContentView(binding.root)
-        binding.scrollViewMoreSettings.applySystemBarsPadding()
+        binding.statusBarSpacer.applyStatusBarSpacerHeight()
+        binding.scrollViewMoreSettings.applySystemBarsPadding(applyTop = false, applyBottom = true)
 
-        supportActionBar?.apply {
-            title = getString(R.string.button_more_settings)
-            setDisplayHomeAsUpEnabled(true)
+        binding.buttonBackMore.setOnClickListener { finish() }
+        binding.rowOpenAboutFromSettings.setOnClickListener {
+            startActivity(Intent(this, AboutActivity::class.java))
         }
+        binding.buttonNotifyColorsChanged.attachEditorialPressFeedback()
+        binding.buttonResetColors.attachEditorialPressFeedback()
+        binding.buttonInsertCurrent.attachEditorialPressFeedback()
 
         checkeredBackground =
             checkeredBackground().toDrawable(resources).apply {
@@ -115,9 +124,6 @@ class MoreSettingsActivity : AppCompatActivity() {
         val labelTertiary = getString(R.string.setting_color_tertiary)
 
         binding.apply {
-
-            defaultButtonTextColor = binding.buttonNotifyColorsChanged.currentTextColor
-
             setHtmlText(
                 binding.textViewLinkAndroidReference,
                 R.string.setting_android_reference_html
@@ -258,79 +264,54 @@ class MoreSettingsActivity : AppCompatActivity() {
             }
 
             toggleButtonChangeListener(
-                homeDayColors.toggleButtonSupportsDarkTheme,
-                DAY, isLockScreen = false
-            ) { isChecked, editor ->
-                editor.setDarkTheme(isChecked)
-            }
+                homeDayColors.toggleButtonSupportsDarkTheme, DAY, isLockScreen = false
+            ) { isChecked, editor -> editor.setDarkTheme(isChecked) }
             toggleButtonChangeListener(
-                homeDayColors.toggleButtonSupportsDarkText,
-                DAY, isLockScreen = false
-            ) { isChecked, editor ->
-                editor.setDarkText(isChecked)
-            }
+                homeDayColors.toggleButtonSupportsDarkText, DAY, isLockScreen = false
+            ) { isChecked, editor -> editor.setDarkText(isChecked) }
             toggleButtonChangeListener(
-                homeNightColors.toggleButtonSupportsDarkTheme,
-                NIGHT, isLockScreen = false
-            ) { isChecked, editor ->
-                editor.setDarkTheme(isChecked)
-            }
+                homeNightColors.toggleButtonSupportsDarkTheme, NIGHT, isLockScreen = false
+            ) { isChecked, editor -> editor.setDarkTheme(isChecked) }
             toggleButtonChangeListener(
-                homeNightColors.toggleButtonSupportsDarkText,
-                NIGHT, isLockScreen = false
-            ) { isChecked, editor ->
-                editor.setDarkText(isChecked)
-            }
+                homeNightColors.toggleButtonSupportsDarkText, NIGHT, isLockScreen = false
+            ) { isChecked, editor -> editor.setDarkText(isChecked) }
             toggleButtonChangeListener(
-                lockDayColors.toggleButtonSupportsDarkTheme,
-                DAY, isLockScreen = true
-            ) { isChecked, editor ->
-                editor.setDarkTheme(isChecked)
-            }
+                lockDayColors.toggleButtonSupportsDarkTheme, DAY, isLockScreen = true
+            ) { isChecked, editor -> editor.setDarkTheme(isChecked) }
             toggleButtonChangeListener(
-                lockDayColors.toggleButtonSupportsDarkText,
-                DAY, isLockScreen = true
-            ) { isChecked, editor ->
-                editor.setDarkText(isChecked)
-            }
+                lockDayColors.toggleButtonSupportsDarkText, DAY, isLockScreen = true
+            ) { isChecked, editor -> editor.setDarkText(isChecked) }
             toggleButtonChangeListener(
-                lockNightColors.toggleButtonSupportsDarkTheme,
-                NIGHT, isLockScreen = true
-            ) { isChecked, editor ->
-                editor.setDarkTheme(isChecked)
-            }
+                lockNightColors.toggleButtonSupportsDarkTheme, NIGHT, isLockScreen = true
+            ) { isChecked, editor -> editor.setDarkTheme(isChecked) }
             toggleButtonChangeListener(
-                lockNightColors.toggleButtonSupportsDarkText,
-                NIGHT, isLockScreen = true
-            ) { isChecked, editor ->
-                editor.setDarkText(isChecked)
-            }
+                lockNightColors.toggleButtonSupportsDarkText, NIGHT, isLockScreen = true
+            ) { isChecked, editor -> editor.setDarkText(isChecked) }
 
             homeDayColors.switchUseCustomColors.setOnCheckedChangeListener { _, isChecked ->
                 imageProvider.setUseCustomWallpaperColors(DAY, isLockScreen = false, isChecked)
-                buttonNotifyColorsChanged.setTextColor(defaultButtonTextColor)
+                markColorsDirty(true)
             }
             homeNightColors.switchUseCustomColors.setOnCheckedChangeListener { _, isChecked ->
                 imageProvider.setUseCustomWallpaperColors(NIGHT, isLockScreen = false, isChecked)
-                buttonNotifyColorsChanged.setTextColor(defaultButtonTextColor)
+                markColorsDirty(true)
             }
             lockDayColors.switchUseCustomColors.setOnCheckedChangeListener { _, isChecked ->
                 imageProvider.setUseCustomWallpaperColors(DAY, isLockScreen = true, isChecked)
-                buttonNotifyColorsChanged.setTextColor(defaultButtonTextColor)
+                markColorsDirty(true)
             }
             lockNightColors.switchUseCustomColors.setOnCheckedChangeListener { _, isChecked ->
                 imageProvider.setUseCustomWallpaperColors(NIGHT, isLockScreen = true, isChecked)
-                buttonNotifyColorsChanged.setTextColor(defaultButtonTextColor)
+                markColorsDirty(true)
             }
 
             buttonNotifyColorsChanged.setOnClickListener {
                 DarkWallpaperService.notifyColorsChanged()
-                buttonNotifyColorsChanged.setTextColor(Color.LTGRAY)
+                markColorsDirty(false)
             }
 
             buttonResetColors.setOnClickListener {
                 val transparent = WallpaperColors(Color.valueOf(Color.TRANSPARENT), null, null)
-
                 imageProvider.setWallpaperColors(DAY, isLockScreen = false, transparent)
                 imageProvider.setWallpaperColors(NIGHT, isLockScreen = false, transparent)
                 imageProvider.setWallpaperColors(DAY, isLockScreen = true, transparent)
@@ -344,17 +325,14 @@ class MoreSettingsActivity : AppCompatActivity() {
                 updateCustomColorToggles()
                 displayWallpaperColors()
                 DarkWallpaperService.notifyColorsChanged()
+                markColorsDirty(false)
             }
 
             seekBarCurrentLux.max = 200
             seekBarLuxThreshold.max = 200
             seekBarLuxThreshold.setOnSeekBarChangeListener(object :
                 SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(
-                    seekBar: SeekBar,
-                    progress: Int,
-                    fromUser: Boolean
-                ) {
+                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val sanitized = max(0, progress)
                     preferencesGlobal.luxThreshold = if (sanitized > 0) sanitized else -1
                     binding.editTextLuxThreshold.setText(sanitized.toString())
@@ -381,59 +359,51 @@ class MoreSettingsActivity : AppCompatActivity() {
                     DarkWallpaperService.updateLuxThreshold()
                 }
             }
-
         }
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home) {
-            finish()
-            return true
-        }
-        return super.onOptionsItemSelected(item)
+    private fun markColorsDirty(dirty: Boolean) {
+        binding.buttonNotifyColorsChanged.alpha = if (dirty) 1.0f else 0.72f
     }
 
     private fun toggleButtonChangeListener(
         button: ToggleButton,
-        dayOrNight: DayOrNight, isLockScreen: Boolean,
+        dayOrNight: DayOrNight,
+        isLockScreen: Boolean,
         editColor: (Boolean, WallpaperColorsEditor) -> WallpaperColorsEditor
     ) {
         button.setOnCheckedChangeListener { _, isChecked ->
             val wallpaperColors = editColor(
-                isChecked, imageProvider
-                    .getWallpaperColors(dayOrNight, isLockScreen)
-                    .edit()
-            )
-                .build()
+                isChecked,
+                imageProvider.getWallpaperColors(dayOrNight, isLockScreen).edit()
+            ).build()
             imageProvider.setWallpaperColors(dayOrNight, isLockScreen, wallpaperColors)
-            binding.buttonNotifyColorsChanged.setTextColor(defaultButtonTextColor)
+            markColorsDirty(true)
         }
     }
 
     private fun openColorChooser(
-        dayOrNight: DayOrNight, isLockScreen: Boolean, title: String,
+        dayOrNight: DayOrNight,
+        isLockScreen: Boolean,
+        title: String,
         extractColor: ((WallpaperColors?) -> Color?),
         editColor: ((Int, WallpaperColorsEditor) -> WallpaperColorsEditor)
     ) {
         colorChooserDialog(
             title, showAlpha = false, {
                 extractColor(
-                    imageProvider.getWallpaperColors(
-                        dayOrNight,
-                        isLockScreen
-                    )
+                    imageProvider.getWallpaperColors(dayOrNight, isLockScreen)
                 )?.toArgb() ?: Color.WHITE
             }, { color ->
                 val wallpaperColors = editColor(
-                    color, imageProvider
-                        .getWallpaperColors(dayOrNight, isLockScreen)
-                        .edit()
-                )
-                    .build()
+                    color,
+                    imageProvider.getWallpaperColors(dayOrNight, isLockScreen).edit()
+                ).build()
                 imageProvider.setWallpaperColors(dayOrNight, isLockScreen, wallpaperColors)
                 displayWallpaperColors()
-                binding.buttonNotifyColorsChanged.setTextColor(defaultButtonTextColor)
-            })
+                markColorsDirty(true)
+            }
+        )
     }
 
     override fun onResume() {
@@ -455,17 +425,13 @@ class MoreSettingsActivity : AppCompatActivity() {
             toggleButtonLuxThreshold.isChecked = luxValue > 0
         }
         displayWallpaperColors()
-
-        binding.buttonNotifyColorsChanged.setTextColor(Color.LTGRAY)
-
+        markColorsDirty(false)
         binding.textViewAndroid31.isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
         registerLightSensor()
     }
 
     override fun onPause() {
         super.onPause()
-
         unRegisterLightSensor()
     }
 
@@ -483,22 +449,10 @@ class MoreSettingsActivity : AppCompatActivity() {
     }
 
     private fun displayWallpaperColors() {
-        displayWallpaperColors(
-            binding.homeDayColors,
-            imageProvider.getWallpaperColors(DAY, isLockScreen = false)
-        )
-        displayWallpaperColors(
-            binding.homeNightColors,
-            imageProvider.getWallpaperColors(NIGHT, isLockScreen = false)
-        )
-        displayWallpaperColors(
-            binding.lockDayColors,
-            imageProvider.getWallpaperColors(DAY, isLockScreen = true)
-        )
-        displayWallpaperColors(
-            binding.lockNightColors,
-            imageProvider.getWallpaperColors(NIGHT, isLockScreen = true)
-        )
+        displayWallpaperColors(binding.homeDayColors, imageProvider.getWallpaperColors(DAY, isLockScreen = false))
+        displayWallpaperColors(binding.homeNightColors, imageProvider.getWallpaperColors(NIGHT, isLockScreen = false))
+        displayWallpaperColors(binding.lockDayColors, imageProvider.getWallpaperColors(DAY, isLockScreen = true))
+        displayWallpaperColors(binding.lockNightColors, imageProvider.getWallpaperColors(NIGHT, isLockScreen = true))
     }
 
     private fun displayWallpaperColors(
@@ -507,19 +461,14 @@ class MoreSettingsActivity : AppCompatActivity() {
     ) {
         layoutWallpaperColors.apply {
             linearLayoutColorViews.background = checkeredBackground
-
             viewColorPrimary.setBackgroundColor(Color.TRANSPARENT)
             viewColorSecondary.setBackgroundColor(Color.TRANSPARENT)
             viewColorTertiary.setBackgroundColor(Color.TRANSPARENT)
 
             wColors?.let {
                 viewColorPrimary.setBackgroundColor(wColors.primaryColor.toArgb())
-                wColors.secondaryColor?.toArgb()?.let {
-                    viewColorSecondary.setBackgroundColor(it)
-                }
-                wColors.tertiaryColor?.toArgb()?.let {
-                    viewColorTertiary.setBackgroundColor(it)
-                }
+                wColors.secondaryColor?.toArgb()?.let { viewColorSecondary.setBackgroundColor(it) }
+                wColors.tertiaryColor?.toArgb()?.let { viewColorTertiary.setBackgroundColor(it) }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 toggleButtonSupportsDarkText.isVisible = true
@@ -534,7 +483,7 @@ class MoreSettingsActivity : AppCompatActivity() {
     }
 
     private fun askImportWhichColors(colors: WallpaperColors) {
-        val builder = AlertDialog.Builder(this)
+        val builder = MaterialAlertDialogBuilder(this)
         builder.setTitle(R.string.setting_import_colors_dialog_title)
         val choices = arrayOf(
             "${getString(R.string.wallpaper_file_chooser_day_time)} / ${getString(R.string.wallpaper_file_chooser_home_screen)}",
@@ -542,11 +491,8 @@ class MoreSettingsActivity : AppCompatActivity() {
             "${getString(R.string.wallpaper_file_chooser_day_time)} / ${getString(R.string.wallpaper_file_chooser_lock_screen)}",
             "${getString(R.string.wallpaper_file_chooser_night_time)} / ${getString(R.string.wallpaper_file_chooser_lock_screen)}"
         )
-        val selection = arrayOf(true, false, false, false)
-        builder.setMultiChoiceItems(
-            choices,
-            selection.toBooleanArray()
-        ) { _: DialogInterface, which: Int, checked: Boolean ->
+        val selection = booleanArrayOf(true, false, false, false)
+        builder.setMultiChoiceItems(choices, selection) { _: DialogInterface, which: Int, checked: Boolean ->
             selection[which] = checked
         }
         builder.setPositiveButton(android.R.string.ok) { dialog, _ ->
@@ -554,35 +500,16 @@ class MoreSettingsActivity : AppCompatActivity() {
             selection.forEachIndexed { index, checked ->
                 if (checked) {
                     when (index) {
-                        0 -> imageProvider.setWallpaperColors(
-                            dayOrNight = DAY,
-                            isLockScreen = false,
-                            colors
-                        )
-
-                        1 -> imageProvider.setWallpaperColors(
-                            dayOrNight = NIGHT,
-                            isLockScreen = false,
-                            colors
-                        )
-
-                        2 -> imageProvider.setWallpaperColors(
-                            dayOrNight = DAY,
-                            isLockScreen = true,
-                            colors
-                        )
-
-                        else -> imageProvider.setWallpaperColors(
-                            dayOrNight = NIGHT,
-                            isLockScreen = true,
-                            colors
-                        )
+                        0 -> imageProvider.setWallpaperColors(DAY, isLockScreen = false, colors)
+                        1 -> imageProvider.setWallpaperColors(NIGHT, isLockScreen = false, colors)
+                        2 -> imageProvider.setWallpaperColors(DAY, isLockScreen = true, colors)
+                        else -> imageProvider.setWallpaperColors(NIGHT, isLockScreen = true, colors)
                     }
                 }
             }
             displayWallpaperColors()
             DarkWallpaperService.notifyColorsChanged()
-            binding.buttonNotifyColorsChanged.setTextColor(Color.LTGRAY)
+            markColorsDirty(false)
         }
         builder.setNegativeButton(android.R.string.cancel, null)
         builder.show()
@@ -599,20 +526,14 @@ class MoreSettingsActivity : AppCompatActivity() {
             }
         }
 
-        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-            // no-op
-        }
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
     }
 
     fun registerLightSensor() {
         val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         val light = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
         light?.let {
-            sensorManager.registerListener(
-                sensorListener,
-                light,
-                SensorManager.SENSOR_DELAY_UI
-            )
+            sensorManager.registerListener(sensorListener, light, SensorManager.SENSOR_DELAY_UI)
         }
     }
 
@@ -620,5 +541,4 @@ class MoreSettingsActivity : AppCompatActivity() {
         val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         sensorManager.unregisterListener(sensorListener)
     }
-
 }

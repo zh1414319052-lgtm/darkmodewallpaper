@@ -1,70 +1,58 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-    DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
-    Copyright © 2021 cuzi@openmail.cc
-
-    This file is part of DarkModeLiveWallpaper.
-
-    DarkModeLiveWallpaper is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    DarkModeLiveWallpaper is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with DarkModeLiveWallpaper.  If not, see <https://www.gnu.org/licenses/>.
--->
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="7dp">
+    android:paddingHorizontal="18dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="16dp">
 
-    <Button
-        android:id="@+id/buttonPreview"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="15dp"
-        android:background="@drawable/button_dialog_transparent"
-        android:padding="5dp"
-        android:text="@string/dialog_button_preview"
-        android:textAllCaps="false"
-        android:textSize="24sp" />
-
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/buttonAdvanced"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="15dp"
-        android:background="@drawable/button_dialog_transparent"
-        android:padding="5dp"
+        android:layout_height="46dp"
+        android:background="@drawable/bg_editorial_cta_primary"
+        android:stateListAnimator="@null"
         android:text="@string/dialog_button_advanced"
         android:textAllCaps="false"
-        android:textSize="24sp" />
+        android:textColor="@color/editorial_cta_text"
+        android:textSize="14.5sp"
+        android:textStyle="bold" />
 
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/buttonNewImage"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="15dp"
-        android:background="@drawable/button_dialog_transparent"
-        android:padding="5dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_editorial_pill_outline"
+        android:stateListAnimator="@null"
         android:text="@string/dialog_button_select_image"
         android:textAllCaps="false"
-        android:textSize="24sp" />
+        android:textColor="@color/editorial_text_primary"
+        android:textSize="14sp" />
 
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/buttonPreview"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_editorial_pill_outline"
+        android:stateListAnimator="@null"
+        android:text="@string/dialog_button_preview"
+        android:textAllCaps="false"
+        android:textColor="@color/editorial_text_primary"
+        android:textSize="14sp" />
+
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/buttonDeleteImage"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="15dp"
-        android:background="@drawable/button_dialog_transparent"
-        android:padding="5dp"
+        android:layout_height="42dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_editorial_row_ripple"
+        android:stateListAnimator="@null"
         android:text="@string/dialog_button_delete_image"
         android:textAllCaps="false"
-        android:textSize="24sp" />
+        android:textColor="@color/editorial_danger"
+        android:textSize="14sp" />
 
 </LinearLayout>

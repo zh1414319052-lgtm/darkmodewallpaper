@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Simulated status bar -->
+    <!-- Simulated Status Bar -->
     <LinearLayout
         android:id="@+id/topSimulatedBar"
         android:layout_width="match_parent"
@@ -18,30 +18,35 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingVertical="10dp">
+        android:paddingTop="12dp"
+        android:paddingBottom="6dp">
 
         <TextView
             android:id="@+id/textSimTime"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:text="09:41"
             android:textSize="14sp"
             android:textStyle="bold" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <TextView
             android:id="@+id/textSimStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="5G  100%"
+            android:text="5G  86%"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Simulated lock screen clock -->
+    <!-- Simulated Lock Screen Clock -->
     <LinearLayout
         android:id="@+id/layoutSimLockOverlay"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
         android:layout_marginTop="96dp"
@@ -65,13 +70,13 @@
             android:textSize="16sp" />
     </LinearLayout>
 
-    <!-- Simulated home screen app icons -->
+    <!-- Simulated Home Icons -->
     <LinearLayout
         android:id="@+id/layoutSimHomeIcons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:layout_marginTop="110dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="148dp"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingHorizontal="24dp">
@@ -80,20 +85,19 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/preview_sim_app_1"
-                android:src="@mipmap/ic_launcher" />
+            <View
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="#CCFFFFFF" />
 
             <TextView
                 android:id="@+id/labelSimApp1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="5dp"
                 android:text="@string/preview_sim_app_1"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -102,20 +106,19 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/preview_sim_app_2"
-                android:src="@drawable/ic_sun" />
+            <View
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="#CCFFFFFF" />
 
             <TextView
                 android:id="@+id/labelSimApp2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="5dp"
                 android:text="@string/preview_sim_app_2"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -124,20 +127,19 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/preview_sim_app_3"
-                android:src="@drawable/ic_moon" />
+            <View
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="#CCFFFFFF" />
 
             <TextView
                 android:id="@+id/labelSimApp3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="5dp"
                 android:text="@string/preview_sim_app_3"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -146,43 +148,44 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/preview_sim_app_4"
-                android:src="@drawable/ic_rainbow" />
+            <View
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="#CCFFFFFF" />
 
             <TextView
                 android:id="@+id/labelSimApp4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="5dp"
                 android:text="@string/preview_sim_app_4"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Bottom floating controls -->
+    <!-- Editorial Frosted Floating Bottom Control Island -->
     <LinearLayout
         android:id="@+id/bottomPreviewControls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#BB14171E"
+        android:background="#E8141619"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp">
 
         <TextView
             android:id="@+id/textPreviewBadge"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:paddingBottom="6dp"
+            android:paddingBottom="10dp"
             android:textColor="@android:color/white"
-            android:textSize="13sp"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -191,64 +194,99 @@
             android:gravity="center"
             android:orientation="horizontal">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/buttonSlotDawn"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginHorizontal="3dp"
+                android:background="@drawable/bg_editorial_badge_overlay"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:stateListAnimator="@null"
                 android:text="@string/slot_dawn"
-                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="12.5sp"
                 android:visibility="gone" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/buttonSlotDay"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/heading_day_time_settings"
-                android:textSize="12sp" />
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginHorizontal="3dp"
+                android:background="@drawable/bg_editorial_badge_overlay"
+                android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
+                android:stateListAnimator="@null"
+                android:text="@string/editorial_day_short"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="12.5sp" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/buttonSlotSunset"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginHorizontal="3dp"
+                android:background="@drawable/bg_editorial_badge_overlay"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:stateListAnimator="@null"
                 android:text="@string/slot_sunset"
-                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="12.5sp"
                 android:visibility="gone" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/buttonSlotNight"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/heading_night_time_settings"
-                android:textSize="12sp" />
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginHorizontal="3dp"
+                android:background="@drawable/bg_editorial_badge_overlay"
+                android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
+                android:stateListAnimator="@null"
+                android:text="@string/editorial_night_short"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="12.5sp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="10dp"
             android:gravity="center"
             android:orientation="horizontal">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/buttonToggleScreen"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_weight="1"
-                android:text="@string/wallpaper_file_chooser_home_screen" />
+                android:background="@drawable/bg_editorial_badge_overlay"
+                android:stateListAnimator="@null"
+                android:text="@string/wallpaper_file_chooser_home_screen"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="13.5sp" />
 
             <Space
-                android:layout_width="8dp"
+                android:layout_width="10dp"
                 android:layout_height="1dp" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/buttonClosePreview"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/preview_close" />
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_editorial_badge_overlay"
+                android:stateListAnimator="@null"
+                android:text="@string/preview_close"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="13.5sp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -297,4 +297,39 @@ If you notice flickering, set this option to \"Wait\" so colors are sent once yo
     <string name="backup_import_success">Backup restored (%d file(s))</string>
     <string name="backup_import_failed">Invalid or corrupted backup ZIP</string>
 
+
+    <!-- Style B Editorial Minimal UI labels -->
+    <string name="badge_tune_framing">Tune &amp; Crop</string>
+    <string name="editorial_day_wallpaper">Daytime Wallpaper</string>
+    <string name="editorial_night_wallpaper">Nighttime Wallpaper</string>
+    <string name="editorial_day_short">Daytime</string>
+    <string name="editorial_night_short">Nighttime</string>
+    <string name="editorial_reuse_day_image">Reuse day image</string>
+    <string name="editorial_tune_and_presets">Color &amp; Presets</string>
+    <string name="editorial_pick_short">Pick</string>
+    <string name="editorial_trigger_rule">Trigger Rule</string>
+    <string name="editorial_manual_override">Manual Override</string>
+    <string name="override_auto_short">Auto</string>
+    <string name="override_day_short">Day</string>
+    <string name="override_night_short">Night</string>
+    <string name="editorial_slideshow_short">Slideshow</string>
+    <string name="editorial_slideshow_summary">%1$s · Day %2$d / Night %3$d</string>
+    <string name="editorial_next_short">Next</string>
+    <string name="editorial_fullscreen_short">Preview</string>
+    <string name="editorial_done">Done</string>
+    <string name="editorial_reset_short">Reset</string>
+    <string name="scrolling_mode_summary">Scrolling: %1$s</string>
+    <string name="status_mode_summary">%1$s · %2$s</string>
+
+    <!-- Haoke signed client update checker & GPL source repo -->
+    <string name="about_haoke_source_repo"><![CDATA[Modified source repository (GPL-3.0-or-later):<br><a href="https://github.com/zh1414319052-lgtm/darkmodewallpaper">github.com/zh1414319052-lgtm/darkmodewallpaper</a>]]></string>
+    <string name="haoke_update_check_button">Check Updates</string>
+    <string name="haoke_update_title">Version Update</string>
+    <string name="haoke_update_available_message">New version %1$s is available on Haoke Tools.</string>
+    <string name="haoke_update_up_to_date">You are already on the latest version (%1$s).</string>
+    <string name="haoke_update_check_failed">Unable to verify updates right now. Please check your network connection and try again later.</string>
+    <string name="haoke_update_open_page">View Update</string>
+    <string name="haoke_update_later">Remind Later</string>
+    <string name="haoke_update_ignore">Ignore Version</string>
+
 </resources>

@@ -1,5 +1,5 @@
 /*  DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
-    Haoke Community Optimization additions Copyright © 2026 Haoke Tools
+    Haoke Community Optimization (Style B Editorial Minimal) Copyright © 2026 Haoke Tools
 
     This file is part of DarkModeLiveWallpaper.
 
@@ -18,12 +18,10 @@
 */
 package com.github.cvzi.darkmodewallpaper.activity
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
-import android.view.MenuItem
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,15 +31,19 @@ import com.github.cvzi.darkmodewallpaper.AppLanguageHelper
 import com.github.cvzi.darkmodewallpaper.ProfileManager
 import com.github.cvzi.darkmodewallpaper.R
 import com.github.cvzi.darkmodewallpaper.WallpaperProfile
+import com.github.cvzi.darkmodewallpaper.applyEditorialSystemBars
+import com.github.cvzi.darkmodewallpaper.applyStatusBarSpacerHeight
 import com.github.cvzi.darkmodewallpaper.applySystemBarsPadding
+import com.github.cvzi.darkmodewallpaper.attachEditorialPressFeedback
 import com.github.cvzi.darkmodewallpaper.databinding.ActivityProfilesBackupBinding
 import com.github.cvzi.darkmodewallpaper.databinding.ItemProfileBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.DateFormat
 import java.util.Date
 import java.util.concurrent.Executors
 
 /**
- * Named Wallpaper Profiles & Local SAF ZIP Backup/Restore screen.
+ * Named Wallpaper Profiles & Local SAF ZIP Backup/Restore screen (Style B Editorial Minimal).
  */
 class ProfilesBackupActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProfilesBackupBinding
@@ -58,37 +60,36 @@ class ProfilesBackupActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         AppLanguageHelper.applyToDefaultLocale()
         super.onConfigurationChanged(newConfig)
+        applyEditorialSystemBars()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppLanguageHelper.applyToDefaultLocale()
         super.onCreate(savedInstanceState)
+        applyEditorialSystemBars()
 
         binding = ActivityProfilesBackupBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.scrollViewProfiles.applySystemBarsPadding()
+        binding.statusBarSpacer.applyStatusBarSpacerHeight()
+        binding.scrollViewProfiles.applySystemBarsPadding(applyTop = false, applyBottom = true)
 
-        supportActionBar?.apply {
-            title = getString(R.string.profiles_backup_title)
-            setDisplayHomeAsUpEnabled(true)
-        }
+        binding.buttonBackProfiles.setOnClickListener { finish() }
+        binding.buttonSaveProfile.attachEditorialPressFeedback()
+        binding.buttonExportBackup.attachEditorialPressFeedback()
+        binding.buttonImportBackup.attachEditorialPressFeedback()
 
         profileManager = ProfileManager(this)
 
         exportZipLauncher = registerForActivityResult(
             ActivityResultContracts.CreateDocument("application/zip")
         ) { uri ->
-            if (uri != null) {
-                performExportZip(uri)
-            }
+            if (uri != null) performExportZip(uri)
         }
 
         importZipLauncher = registerForActivityResult(
             ActivityResultContracts.OpenDocument()
         ) { uri ->
-            if (uri != null) {
-                confirmAndImportZip(uri)
-            }
+            if (uri != null) confirmAndImportZip(uri)
         }
 
         binding.buttonSaveProfile.setOnClickListener {
@@ -128,14 +129,6 @@ class ProfilesBackupActivity : AppCompatActivity() {
     override fun onDestroy() {
         ioExecutor.shutdownNow()
         super.onDestroy()
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home) {
-            finish()
-            return true
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     private fun setBusy(busy: Boolean) {
@@ -183,7 +176,7 @@ class ProfilesBackupActivity : AppCompatActivity() {
                 }
             }
             itemBinding.buttonDeleteProfile.setOnClickListener {
-                AlertDialog.Builder(this)
+                MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.profile_delete_confirm_title)
                     .setMessage(getString(R.string.profile_delete_confirm_message, profile.name))
                     .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -224,7 +217,7 @@ class ProfilesBackupActivity : AppCompatActivity() {
     }
 
     private fun confirmAndImportZip(uri: Uri) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.backup_import_confirm_title)
             .setMessage(R.string.backup_import_confirm_message)
             .setPositiveButton(android.R.string.ok) { _, _ ->

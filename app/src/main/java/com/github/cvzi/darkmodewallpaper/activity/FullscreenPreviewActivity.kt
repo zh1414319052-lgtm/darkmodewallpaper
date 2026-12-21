@@ -77,6 +77,7 @@ class FullscreenPreviewActivity : AppCompatActivity() {
         previewLockScreen = intent.getBooleanExtra(EXTRA_INITIAL_LOCK_SCREEN, false)
 
         val screen = getScreenSize()
+        binding.fullscreenPreviewView.cornerRadiusDp = 0f
         binding.fullscreenPreviewView.scaledScreenWidth = screen.x
         binding.fullscreenPreviewView.scaledScreenHeight = screen.y
 

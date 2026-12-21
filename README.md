@@ -1,5 +1,34 @@
-# <img src="https://raw.githubusercontent.com/cvzi/darkmodewallpaper/main/app/src/main/ic_launcher-playstore.png" alt="Launcher icon" height="48"> DarkModeLiveWallpaper
+# <img src="https://raw.githubusercontent.com/cvzi/darkmodewallpaper/main/app/src/main/ic_launcher-playstore.png" alt="Launcher icon" height="48"> 深色模式动态壁纸 / DarkModeLiveWallpaper（浩科社区优化版）
 
+> **开源声明 / License Notice**：本仓库基于上游开源项目 [cvzi/darkmodewallpaper](https://github.com/cvzi/darkmodewallpaper)（`v1.9.3`，commit `475b0388`）二次优化，整体继续遵循 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 协议公开全部修改后源代码（其中 C++ RenderScript Toolkit 沿用上游 Apache-2.0 协议）。
+>
+> **安装包下载与详情页**：[https://haoke.org/software/01bf38cc0f869ab3](https://haoke.org/software/01bf38cc0f869ab3)
+
+## 浩科社区优化版（`1.9.3-haoke.3` / `versionCode 70`）主要改进
+
+- **全新「极简晴空 / Daylight Editorial Minimal」原生 Material 3 界面与自适应应用图标**：重制首页、调色构图工作台、全屏预览、锁屏设置、壁纸方案与备份、高级设置与关于页面，补齐浅色/深色系统极性自适应、Edge-to-Edge 安全区适配及流畅过渡微动效。
+- **完整中英双语体验**：系统为中文环境时全界面及桌面图标自动呈现地道简体中文，非中文环境自动呈现英文。
+- **9 项本地增强功能**：
+  1. 夜间护眼预设（柔和暗化 / 深夜护眼 / 柔焦磨砂 / AMOLED 极暗）与饱和度、护眼暖色温调节
+  2. 预览框单指拖动构图与双指捏合缩放裁切
+  3. 离线天文日出日落自动切换（内置国内外 17 座城市与自定义经纬度，无需定位权限）
+  4. 黎明 / 日间 / 黄昏 / 夜间四时段动态天色模式
+  5. 多图轮播图库（多选 / 目录导入、定时或每次解锁切换、随机打乱）与桌面「下一张壁纸」快捷磁贴
+  6. 通知栏「壁纸模式」快捷切换磁贴与三态手动覆盖（自动 / 强制日间 / 强制夜间）
+  7. 解锁平滑过渡动效（淡入淡出 / 微缩放 / 柔焦淡化 + 时长调节）与锁屏常驻内存防闪烁
+  8. 省电模式自动联动夜间壁纸与全屏日夜对比预览
+  9. 命名壁纸方案一键切换与离线 SAF ZIP 完整备份/恢复
+- **签名客户端更新检查**：仅连接 `https://www.haoke.org/api/client-updates/v1/` 验证固定公钥 Ed25519 签名更新清单（防回滚、证书指纹校验、24 小时稍后提醒与忽略版本），无广告、无后台静默下载安装。
+
+### 从源码自行构建 / Build from Source
+
+```bash
+./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease --no-daemon
+```
+
+---
+
+## 原项目说明 / Upstream README
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3%20or%20later-a32d2a?style=for-the-badge&logo=GNU)](https://www.gnu.org/licenses/gpl-3.0)
 [![F-Droid](https://img.shields.io/f-droid/v/com.github.cvzi.darkmodewallpaper.svg?style=for-the-badge&logo=f-droid)](https://f-droid.org/packages/com.github.cvzi.darkmodewallpaper/)

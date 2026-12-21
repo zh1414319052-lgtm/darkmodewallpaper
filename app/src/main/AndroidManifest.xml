@@ -24,6 +24,8 @@
         android:name="android.software.live_wallpaper"
         android:required="true" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -73,7 +75,8 @@
         <activity
             android:name=".activity.MainActivity"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher">
+            android:icon="@mipmap/ic_launcher"
+            android:windowSoftInputMode="stateHidden|adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -129,7 +132,8 @@
             android:name=".activity.LockScreenActivity"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_day_lock"
-            android:parentActivityName=".activity.MainActivity">
+            android:parentActivityName=".activity.MainActivity"
+            android:windowSoftInputMode="stateHidden|adjustResize">
             <intent-filter
                 android:icon="@mipmap/ic_launcher_day_lock"
                 android:label="@string/use_as_day_lock">
@@ -176,20 +180,23 @@
         <activity
             android:name=".activity.AboutActivity"
             android:exported="false"
-            android:parentActivityName=".activity.LockScreenActivity"
-            android:theme="@style/Theme.AppCompat.DayNight" />
+            android:parentActivityName=".activity.MainActivity"
+            android:theme="@style/Theme.DarkModeWallpaper" />
         <activity
             android:name=".activity.MoreSettingsActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight" />
+            android:parentActivityName=".activity.MainActivity"
+            android:theme="@style/Theme.DarkModeWallpaper" />
         <activity
             android:name=".activity.FullscreenPreviewActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:theme="@style/Theme.DarkModeWallpaper.Fullscreen" />
         <activity
             android:name=".activity.ProfilesBackupActivity"
             android:exported="false"
-            android:theme="@style/Theme.AppCompat.DayNight" />
+            android:parentActivityName=".activity.MainActivity"
+            android:theme="@style/Theme.DarkModeWallpaper"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <service
             android:name=".WallpaperModeTileService"

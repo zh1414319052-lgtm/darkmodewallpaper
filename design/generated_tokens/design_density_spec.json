@@ -1,0 +1,20 @@
+{
+  "schema": "haoke-android-density-spec-v1",
+  "project": "深色模式动态壁纸 - 风格 B 极简晴空",
+  "revision": 1,
+  "targetLogicalWidthDp": 360.0,
+  "targetLogicalHeightDp": 792.0,
+  "calibrationRule": "In attachBaseContext(): when shortSidePx >= 480, set densityDpi = Math.round(shortSidePx * 160f / 360.0f) and clamp fontScale in [0.95f, 1.15f].",
+  "backdropBlurNodes": [
+    {
+      "board": "home",
+      "id": "bottom_bar",
+      "backdropBlurDp": 16.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    }
+  ],
+  "shadowNodes": []
+}

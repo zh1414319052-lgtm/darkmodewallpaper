@@ -19,7 +19,6 @@
 package com.github.cvzi.darkmodewallpaper
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.app.WallpaperColors
 import android.app.WallpaperManager
@@ -28,6 +27,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -45,13 +45,16 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.ext.SdkExtensions
 import android.provider.MediaStore
+import android.provider.Settings
 import android.text.Html
 import android.text.format.DateFormat
 import android.text.method.LinkMovementMethod
 import android.util.Log
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.animation.DecelerateInterpolator
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.TimePicker
@@ -61,8 +64,10 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.github.cvzi.darkmodewallpaper.databinding.DialogColorBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.renderscript.Toolkit
 import java.io.File
 import java.io.FileOutputStream
@@ -968,7 +973,7 @@ fun Activity.colorChooserDialog(
 ) {
     val dialogBinding = DialogColorBinding.inflate(layoutInflater)
 
-    val builder = AlertDialog.Builder(this)
+    val builder = MaterialAlertDialogBuilder(this)
     builder.setTitle(title)
     builder.setView(dialogBinding.root)
     builder.setPositiveButton(android.R.string.ok) { dialog, _ ->
@@ -1110,6 +1115,68 @@ fun Context.openExternalUrl(url: String) {
     } catch (_: ActivityNotFoundException) {
         Toast.makeText(this, R.string.about_open_browser_failed, Toast.LENGTH_LONG).show()
     }
+}
+
+/**
+ * Configure clean edge-to-edge transparent system bars matching Light/Dark Editorial theme polarity.
+ */
+@Suppress("DEPRECATION")
+fun Activity.applyEditorialSystemBars(forceDarkIcons: Boolean? = null) {
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    window.statusBarColor = Color.TRANSPARENT
+    window.navigationBarColor = Color.TRANSPARENT
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        window.isNavigationBarContrastEnforced = false
+    }
+    val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    val lightBars = forceDarkIcons ?: !isNight
+    val controller = WindowCompat.getInsetsController(window, window.decorView)
+    controller.isAppearanceLightStatusBars = lightBars
+    controller.isAppearanceLightNavigationBars = lightBars
+}
+
+/**
+ * Lightweight tactile scale press feedback (M-03) on compositor layer; never blocks clicks and respects
+ * system reduced-motion setting (ANIMATOR_DURATION_SCALE == 0).
+ */
+fun View.attachEditorialPressFeedback() {
+    val interp = DecelerateInterpolator()
+    setOnTouchListener { v, event ->
+        val scale = try {
+            Settings.Global.getFloat(v.context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        } catch (_: Exception) {
+            1f
+        }
+        if (scale > 0f) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.animate().cancel()
+                    v.animate().scaleX(0.975f).scaleY(0.975f).setDuration(90L).setInterpolator(interp).start()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.animate().cancel()
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(130L).setInterpolator(interp).start()
+                }
+            }
+        }
+        false
+    }
+}
+
+/**
+ * Bind an opaque top status-bar spacer view height to the real status bar + display cutout top inset.
+ */
+fun View.applyStatusBarSpacerHeight() {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { v, windowInsets ->
+        val insets = windowInsets.getInsets(
+            WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        if (v.layoutParams.height != insets.top) {
+            v.layoutParams = v.layoutParams.apply { height = insets.top }
+        }
+        windowInsets
+    }
+    ViewCompat.requestApplyInsets(this)
 }
 
 /**

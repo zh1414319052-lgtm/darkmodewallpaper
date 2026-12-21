@@ -294,4 +294,39 @@
     <string name="backup_import_success">备份已恢复（共 %d 个文件）</string>
     <string name="backup_import_failed">备份文件无效或已损坏</string>
 
+
+    <!-- 极简晴空（Style B）界面精简文案 -->
+    <string name="badge_tune_framing">调色与构图</string>
+    <string name="editorial_day_wallpaper">日间壁纸</string>
+    <string name="editorial_night_wallpaper">夜间壁纸</string>
+    <string name="editorial_day_short">日间模式</string>
+    <string name="editorial_night_short">夜间模式</string>
+    <string name="editorial_reuse_day_image">复用日间图片</string>
+    <string name="editorial_tune_and_presets">调色与预设</string>
+    <string name="editorial_pick_short">选图</string>
+    <string name="editorial_trigger_rule">夜间切换规则</string>
+    <string name="editorial_manual_override">手动覆盖</string>
+    <string name="override_auto_short">自动</string>
+    <string name="override_day_short">日间</string>
+    <string name="override_night_short">夜间</string>
+    <string name="editorial_slideshow_short">多图轮播</string>
+    <string name="editorial_slideshow_summary">%1$s · 日间 %2$d 张 / 夜间 %3$d 张</string>
+    <string name="editorial_next_short">下一张</string>
+    <string name="editorial_fullscreen_short">全屏预览</string>
+    <string name="editorial_done">完成</string>
+    <string name="editorial_reset_short">重置</string>
+    <string name="scrolling_mode_summary">滚动模式：%1$s</string>
+    <string name="status_mode_summary">%1$s · %2$s</string>
+
+    <!-- 浩科签名更新通知与修改版开源仓库 -->
+    <string name="about_haoke_source_repo"><![CDATA[本修改版开源仓库（GPL-3.0-or-later）：<br><a href="https://github.com/zh1414319052-lgtm/darkmodewallpaper">github.com/zh1414319052-lgtm/darkmodewallpaper</a>]]></string>
+    <string name="haoke_update_check_button">检查更新</string>
+    <string name="haoke_update_title">版本更新</string>
+    <string name="haoke_update_available_message">发现新版本 %1$s，可前往浩科工具站查看更新。</string>
+    <string name="haoke_update_up_to_date">当前已是最新版本（%1$s）。</string>
+    <string name="haoke_update_check_failed">暂时无法完成签名更新校验，请检查网络后稍后再试。</string>
+    <string name="haoke_update_open_page">前往查看</string>
+    <string name="haoke_update_later">稍后提醒</string>
+    <string name="haoke_update_ignore">忽略此版本</string>
+
 </resources>

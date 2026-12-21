@@ -1,32 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/editorial_canvas">
+
+    <View
+        android:id="@+id/statusBarSpacer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/editorial_canvas"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
         android:id="@+id/scrollViewProfiles"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false">
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/statusBarSpacer">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:paddingBottom="24dp">
 
-            <ProgressBar
-                android:id="@+id/progressProfiles"
-                style="?android:attr/progressBarStyleHorizontal"
+            <!-- Editorial Header -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:indeterminate="true"
-                android:visibility="gone" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                <ImageButton
+                    android:id="@+id/buttonBackProfiles"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_editorial_icon_circle"
+                    android:contentDescription="@string/preview_close"
+                    android:padding="10dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_ed_back" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/profiles_backup_title"
+                    android:textColor="@color/editorial_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <ProgressBar
+                    android:id="@+id/progressProfiles"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Save Current Setup Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -37,40 +80,61 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:accessibilityHeading="true"
                         android:text="@string/profile_save_heading"
-                        android:textSize="16sp"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="6dp"
-                        android:text="@string/profile_save_description" />
+                        android:layout_marginTop="4dp"
+                        android:text="@string/profile_save_description"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12.5sp" />
 
-                    <EditText
-                        android:id="@+id/editTextProfileName"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/profile_name_hint"
-                        android:inputType="text"
-                        android:maxLength="60"
-                        android:minHeight="48dp" />
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <Button
-                        android:id="@+id/buttonSaveProfile"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:minHeight="48dp"
-                        android:text="@string/profile_save_button" />
+                        <EditText
+                            android:id="@+id/editTextProfileName"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_editorial_input"
+                            android:hint="@string/profile_name_hint"
+                            android:inputType="text"
+                            android:maxLength="40"
+                            android:paddingHorizontal="12dp"
+                            android:singleLine="true"
+                            android:textColor="@color/editorial_text_primary"
+                            android:textColorHint="@color/editorial_text_secondary"
+                            android:textSize="13.5sp" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/buttonSaveProfile"
+                            android:layout_width="wrap_content"
+                            android:layout_height="42dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_editorial_cta_primary"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="18dp"
+                            android:stateListAnimator="@null"
+                            android:text="@string/profile_save_button"
+                            android:textAllCaps="false"
+                            android:textColor="@color/editorial_cta_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+            <!-- Saved Profiles List Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -81,30 +145,31 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:accessibilityHeading="true"
                         android:text="@string/profile_list_heading"
-                        android:textSize="16sp"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/textProfilesEmpty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="10dp"
-                        android:text="@string/profile_list_empty" />
+                        android:paddingVertical="12dp"
+                        android:text="@string/profile_list_empty"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:id="@+id/containerProfiles"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:orientation="vertical" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <androidx.cardview.widget.CardView
-                style="@style/CardViewPrimary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+            <!-- Local SAF ZIP Backup & Restore Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -115,34 +180,57 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:accessibilityHeading="true"
                         android:text="@string/backup_section_heading"
-                        android:textSize="16sp"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="6dp"
-                        android:text="@string/backup_section_description" />
+                        android:layout_marginTop="4dp"
+                        android:text="@string/backup_section_description"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12.5sp" />
 
-                    <Button
-                        android:id="@+id/buttonExportBackup"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="@string/backup_export_button" />
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
 
-                    <Button
-                        android:id="@+id/buttonImportBackup"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:minHeight="48dp"
-                        android:text="@string/backup_import_button" />
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/buttonExportBackup"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_editorial_cta_primary"
+                            android:stateListAnimator="@null"
+                            android:text="@string/backup_export_button"
+                            android:textAllCaps="false"
+                            android:textColor="@color/editorial_cta_text"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/buttonImportBackup"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_editorial_pill_outline"
+                            android:stateListAnimator="@null"
+                            android:text="@string/backup_import_button"
+                            android:textAllCaps="false"
+                            android:textColor="@color/editorial_text_primary"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
-
         </LinearLayout>
     </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,129 +1,239 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-    DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
-    Copyright © 2021 cuzi@openmail.cc
-
-    This file is part of DarkModeLiveWallpaper.
-
-    DarkModeLiveWallpaper is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    DarkModeLiveWallpaper is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with DarkModeLiveWallpaper.  If not, see <https://www.gnu.org/licenses/>.
--->
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/editorial_canvas"
     tools:context=".activity.AboutActivity">
+
+    <View
+        android:id="@+id/statusBarSpacer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/editorial_canvas"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
         android:id="@+id/scrollViewAbout"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false">
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/statusBarSpacer">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingBottom="24dp">
 
-            <TextView
-                android:id="@+id/textViewHaokeEdition"
+            <!-- Editorial Header -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/about_haoke_edition"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
-            <Button
-                android:id="@+id/buttonHaokeTools"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:minHeight="48dp"
-                android:text="@string/about_haoke_tools" />
+                <ImageButton
+                    android:id="@+id/buttonBackAbout"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_editorial_icon_circle"
+                    android:contentDescription="@string/preview_close"
+                    android:padding="10dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_ed_back" />
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="16dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/about"
+                    android:textColor="@color/editorial_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/textViewIssues"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/about_issues" />
+            <!-- Brand Identity Card with Full-Color Style B App Icon -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="14dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
 
-            <TextView
-                android:id="@+id/textViewTranslate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/about_translate" />
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        app:cardBackgroundColor="@color/icon_editorial_bg"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/editorial_border"
+                        app:strokeWidth="1dp">
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="14dp" />
+                        <ImageView
+                            android:id="@+id/imageAboutAppIcon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/app_name"
+                            android:scaleType="centerCrop"
+                            android:src="@mipmap/ic_launcher" />
+                    </androidx.cardview.widget.CardView>
 
-            <TextView
-                android:id="@+id/textViewAppVersion"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="@string/about_version" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/app_name"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="12dp" />
+                    <TextView
+                        android:id="@+id/textViewHaokeEdition"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/about_haoke_edition"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="13sp" />
 
-            <Button
-                android:id="@+id/buttonAboutUpdates"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:minHeight="48dp"
-                android:text="@string/about_button_check_for_updates" />
+                    <TextView
+                        android:id="@+id/textViewAppVersion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:text="@string/about_version"
+                        android:textColor="@color/editorial_text_muted"
+                        android:textSize="12sp" />
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="14dp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/textViewAboutLicense"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="" />
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/buttonHaokeTools"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_editorial_cta_primary"
+                            android:stateListAnimator="@null"
+                            android:text="@string/about_haoke_tools"
+                            android:textAllCaps="false"
+                            android:textColor="@color/editorial_cta_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/buttonAboutOpenSourceLicenses"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:minHeight="48dp"
-                android:text="@string/about_open_source_licenses" />
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="14dp" />
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/buttonAboutUpdates"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_editorial_pill_outline"
+                            android:stateListAnimator="@null"
+                            android:text="@string/haoke_update_check_button"
+                            android:textAllCaps="false"
+                            android:textColor="@color/editorial_text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
-            <TextView
-                android:id="@+id/textViewDonate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="@string/donate_html" />
+            <!-- Attribution, Modified Source & Open Source License Card -->
+            <androidx.cardview.widget.CardView style="@style/CardViewPrimary">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/textViewHaokeSourceRepo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/about_haoke_source_repo"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="13.5sp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="10dp"
+                        android:background="@color/editorial_border" />
+
+                    <TextView
+                        android:id="@+id/textViewIssues"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/about_issues"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/textViewTranslate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/about_translate"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/textViewAboutLicense"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="monospace"
+                        android:text=""
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/buttonAboutOpenSourceLicenses"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_editorial_pill_outline"
+                        android:stateListAnimator="@null"
+                        android:text="@string/about_open_source_licenses"
+                        android:textAllCaps="false"
+                        android:textColor="@color/editorial_text_primary"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/textViewDonate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="monospace"
+                        android:text="@string/donate_html"
+                        android:textColor="@color/editorial_text_secondary"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
         </LinearLayout>
     </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

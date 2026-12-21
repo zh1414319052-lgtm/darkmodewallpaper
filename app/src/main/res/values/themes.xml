@@ -1,75 +1,150 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-    DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
-    Copyright © 2021 cuzi@openmail.cc
-
-    This file is part of DarkModeLiveWallpaper.
-
-    DarkModeLiveWallpaper is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    DarkModeLiveWallpaper is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with DarkModeLiveWallpaper.  If not, see <https://www.gnu.org/licenses/>.
--->
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base application theme. -->
-    <style name="Theme.DarkModeWallpaper" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:windowShowWallpaper">true</item>
-        <item name="android:windowTranslucentNavigation">false</item>
-        <item name="android:windowTranslucentStatus">false</item>
+    <!-- Base Light Editorial Minimal Theme (Style B: 极简晴空) -->
+    <style name="Theme.DarkModeWallpaper" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowBackground">@color/editorial_canvas</item>
+        <item name="android:colorBackground">@color/editorial_canvas</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
 
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/day_background</item>
-        <item name="colorPrimaryVariant">@color/night_background</item>
+        <!-- Semantic color tokens (zero M3 default lavender leakage) -->
+        <item name="colorPrimary">@color/editorial_accent_night</item>
         <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorSecondaryVariant">@color/secondary_variant</item>
-        <item name="colorOnSecondary">@color/black</item>
-
-        <!-- Customize your theme here. -->
-        <item name="colorSurface">@color/white</item>
-        <item name="colorOnSurface">@color/black</item>
-        <item name="colorError">@color/day_red</item>
+        <item name="colorPrimaryContainer">@color/editorial_accent_night_soft</item>
+        <item name="colorOnPrimaryContainer">@color/editorial_text_primary</item>
+        <item name="colorSecondary">@color/editorial_accent_day</item>
+        <item name="colorSecondaryVariant">@color/editorial_surface</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/editorial_surface</item>
+        <item name="colorOnSurface">@color/editorial_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/editorial_text_secondary</item>
+        <item name="colorSurfaceVariant">@color/editorial_surface_subtle</item>
+        <item name="colorSurfaceContainerLowest">@color/editorial_surface</item>
+        <item name="colorSurfaceContainerLow">@color/editorial_surface</item>
+        <item name="colorSurfaceContainer">@color/editorial_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/editorial_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/editorial_surface_subtle</item>
+        <item name="colorOutline">@color/editorial_border_control</item>
+        <item name="colorOutlineVariant">@color/editorial_border</item>
+        <item name="colorError">@color/editorial_danger</item>
         <item name="colorOnError">@color/white</item>
-        <item name="android:colorBackground">@android:color/transparent</item>
-        <item name="colorOnBackground">@color/day_dark_gray</item>
-        <item name="thumbTint">@color/switch_thumb_day</item>
-        <item name="trackTint">@color/switch_track_day</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:textColorPrimary">@color/editorial_text_primary</item>
+        <item name="android:textColorSecondary">@color/editorial_text_secondary</item>
+        <item name="android:colorControlActivated">@color/editorial_accent_night</item>
+
+        <!-- Unified editorial dialogs, bottom sheets, menus & switches -->
+        <item name="alertDialogTheme">@style/ThemeOverlay.Editorial.MaterialAlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Editorial.MaterialAlertDialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Editorial.BottomSheetDialog</item>
+        <item name="popupMenuStyle">@style/Widget.Editorial.PopupMenu</item>
+        <item name="switchStyle">@style/Widget.Editorial.Switch</item>
+    </style>
+
+    <style name="Theme.DarkModeWallpaper.Fullscreen" parent="Theme.DarkModeWallpaper">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Widget.Editorial.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
+        <item name="useMaterialThemeColors">false</item>
+        <item name="thumbTint">@color/switch_thumb_editorial</item>
+        <item name="trackTint">@color/switch_track_editorial</item>
+        <item name="android:minHeight">44dp</item>
+    </style>
+
+    <style name="Widget.Editorial.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_editorial_spinner_popup</item>
+    </style>
+
+    <!-- Single-layer clean dialog without nested android:background double-borders -->
+    <style name="ThemeOverlay.Editorial.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/editorial_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/editorial_surface</item>
+        <item name="colorOnSurface">@color/editorial_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/editorial_text_secondary</item>
+        <item name="colorPrimary">@color/editorial_accent_night</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="alertDialogStyle">@style/Widget.Editorial.AlertDialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Editorial.DialogButton.Positive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Editorial.DialogButton.Neutral</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Editorial.DialogButton.Neutral</item>
+    </style>
+
+    <style name="Widget.Editorial.AlertDialog" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.Editorial.Dialog</item>
+        <item name="backgroundInsetStart">20dp</item>
+        <item name="backgroundInsetEnd">20dp</item>
+        <item name="backgroundInsetTop">20dp</item>
+        <item name="backgroundInsetBottom">20dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Editorial.Dialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSize">22dp</item>
+    </style>
+
+    <style name="Widget.Editorial.DialogButton.Positive" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/editorial_accent_night</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.Editorial.DialogButton.Neutral" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/editorial_text_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="ThemeOverlay.Editorial.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="colorSurface">@color/editorial_surface</item>
+        <item name="colorSurfaceContainerLow">@color/editorial_surface</item>
+        <item name="colorOnSurface">@color/editorial_text_primary</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="bottomSheetStyle">@style/Widget.Editorial.BottomSheet</item>
+    </style>
+
+    <style name="Widget.Editorial.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/editorial_surface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Editorial.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.Editorial.BottomSheet" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
     <style name="CardViewBase" parent="Widget.MaterialComponents.CardView">
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="android:layout_marginStart">12dp</item>
-        <item name="android:layout_marginEnd">12dp</item>
-        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="cardCornerRadius">12dp</item>
-        <item name="cardElevation">2dp</item>
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/editorial_border</item>
+        <item name="cardBackgroundColor">@color/editorial_surface</item>
     </style>
 
-    <style name="CardViewPrimary" parent="CardViewBase">
-        <item name="cardBackgroundColor">@color/secondary_variant</item>
-    </style>
+    <style name="CardViewPrimary" parent="CardViewBase" />
 
     <style name="WallpaperHintToggle" parent="@android:style/Widget.Material.Light.Button.Toggle">
-        <item name="android:textSize">10sp</item>
-        <item name="android:minWidth">24dip</item>
-        <item name="android:minHeight">24dip</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:minWidth">44dp</item>
+        <item name="android:minHeight">34dp</item>
+        <item name="android:background">@drawable/bg_editorial_toggle_chip</item>
+        <item name="android:textColor">@color/toggle_chip_text</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
     </style>
-
-
 </resources>

@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingVertical="8dp">
+    android:paddingVertical="10dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -17,32 +17,47 @@
             android:id="@+id/textProfileName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="15sp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/editorial_text_primary"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/textProfileMeta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/editorial_text_secondary"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/buttonApplyProfile"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="44dp"
-        android:text="@string/profile_apply_button" />
+        android:layout_height="32dp"
+        android:background="@drawable/bg_editorial_pill_sm"
+        android:minWidth="0dp"
+        android:paddingHorizontal="14dp"
+        android:stateListAnimator="@null"
+        android:text="@string/profile_apply_button"
+        android:textAllCaps="false"
+        android:textColor="@color/editorial_text_primary"
+        android:textSize="12.5sp"
+        android:textStyle="bold" />
 
-    <Space
-        android:layout_width="6dp"
-        android:layout_height="1dp" />
-
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/buttonDeleteProfile"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="44dp"
-        android:text="@string/profile_delete_button" />
+        android:layout_height="32dp"
+        android:layout_marginStart="4dp"
+        android:background="@drawable/bg_editorial_row_ripple"
+        android:minWidth="0dp"
+        android:paddingHorizontal="10dp"
+        android:stateListAnimator="@null"
+        android:text="@string/profile_delete_button"
+        android:textAllCaps="false"
+        android:textColor="@color/editorial_danger"
+        android:textSize="12.5sp" />
 
 </LinearLayout>
