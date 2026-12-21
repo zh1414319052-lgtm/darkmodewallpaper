@@ -14,13 +14,18 @@ android {
     }
     namespace 'com.github.cvzi.darkmodewallpaper'
     defaultConfig {
-        versionName '1.9.3'
-        versionCode 67
-        applicationId 'com.github.cvzi.darkmodewallpaper'
+        versionName '1.9.3-haoke.1'
+        versionCode 68
+        applicationId 'com.github.cvzi.darkmodewallpaper.haoke'
         minSdk libs.versions.sdk.min.get().toInteger()
         compileSdk libs.versions.sdk.compile.get().toInteger()
         targetSdk libs.versions.sdk.target.get().toInteger()
         ndkVersion libs.versions.ndk.get()
+        resourceConfigurations += [
+            'en',
+            'zh', 'zh-rCN', 'zh-rSG', 'zh-rTW', 'zh-rHK', 'zh-rMO',
+            'b+zh+Hans', 'b+zh+Hant'
+        ]
         externalNativeBuild.cmake {
             cppFlags '-std=c++17'
             arguments '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
@@ -36,8 +41,8 @@ android {
         debug {
             minifyEnabled false
             debuggable true
-            applicationIdSuffix '.debug'
-            versionNameSuffix '.debug'
+            applicationIdSuffix '.qa'
+            versionNameSuffix '-qa'
         }
     }
     buildFeatures {

@@ -24,15 +24,36 @@
     tools:context=".activity.AboutActivity">
 
     <ScrollView
+        android:id="@+id/scrollViewAbout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/textViewHaokeEdition"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_haoke_edition"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/buttonHaokeTools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:minHeight="48dp"
+                android:text="@string/about_haoke_tools" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="16dp" />
 
             <TextView
                 android:id="@+id/textViewIssues"
@@ -42,7 +63,7 @@
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="15dp" />
+                android:layout_height="14dp" />
 
             <TextView
                 android:id="@+id/textViewTranslate"
@@ -52,7 +73,7 @@
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="15dp" />
+                android:layout_height="14dp" />
 
             <TextView
                 android:id="@+id/textViewAppVersion"
@@ -63,18 +84,19 @@
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="15dp" />
+                android:layout_height="12dp" />
 
             <Button
                 android:id="@+id/buttonAboutUpdates"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
                 android:text="@string/about_button_check_for_updates" />
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="15dp" />
+                android:layout_height="14dp" />
 
             <TextView
                 android:id="@+id/textViewAboutLicense"
@@ -87,20 +109,20 @@
                 android:id="@+id/buttonAboutOpenSourceLicenses"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
                 android:text="@string/about_open_source_licenses" />
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="15dp" />
+                android:layout_height="14dp" />
 
             <TextView
                 android:id="@+id/textViewDonate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="&#x1f49c; Donate &amp; Support: https://cvzi.github.io/.github/"
-                tools:ignore="HardcodedText" />
+                android:text="@string/donate_html" />
 
         </LinearLayout>
     </ScrollView>

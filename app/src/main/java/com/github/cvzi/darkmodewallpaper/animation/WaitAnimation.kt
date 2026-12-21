@@ -36,28 +36,29 @@ class WaitAnimation(val width: Int, val height: Int, private val loadingMessage:
     private val animationColorEnd = 0x202020
     private var animationColorDir = 1
     private var animationIndex = 0
-    private var textPositionX = width / 4f
-    private var textPositionY = height / 12f
-    private var paint = Paint().apply {
-        color = Color.BLACK
-        textSize = width / 16f
+    private val textPositionX = width / 2f
+    private val textPositionY = height / 2f
+    private val backgroundPaint = Paint().apply {
+        style = Paint.Style.FILL
+    }
+    private val paint = Paint().apply {
+        color = Color.WHITE
+        textSize = (width.coerceAtLeast(360)) / 20f
+        textAlign = Paint.Align.CENTER
         isAntiAlias = true
     }
 
-
     fun draw(canvas: Canvas, errorStr: String?) {
-        canvas.drawPaint(Paint().apply {
-            style = Paint.Style.FILL
-            color = 0xFF101010.toInt() + animationColor
-            animationColor += 0x020202 * animationColorDir
-            if (animationColor >= animationColorEnd) {
-                animationColor = animationColorEnd
-                animationColorDir = -animationColorDir
-            } else if (animationColor <= 0) {
-                animationColor = 0
-                animationColorDir = -animationColorDir
-            }
-        })
+        backgroundPaint.color = 0xFF101010.toInt() + animationColor
+        canvas.drawPaint(backgroundPaint)
+        animationColor += 0x020202 * animationColorDir
+        if (animationColor >= animationColorEnd) {
+            animationColor = animationColorEnd
+            animationColorDir = -animationColorDir
+        } else if (animationColor <= 0) {
+            animationColor = 0
+            animationColorDir = -animationColorDir
+        }
         val text = if (errorStr.isNullOrEmpty()) {
             animationIndex = (animationIndex + 1) % (4 * faces.size)
             "${faces[animationIndex / 4]} $loadingMessage"
@@ -72,4 +73,3 @@ class WaitAnimation(val width: Int, val height: Int, private val loadingMessage:
         )
     }
 }
-

@@ -18,33 +18,54 @@
 */
 package com.github.cvzi.darkmodewallpaper.activity
 
-import android.content.Intent
-import android.content.Intent.ACTION_VIEW
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
+import android.view.MenuItem
 import android.webkit.WebView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.github.cvzi.darkmodewallpaper.AppLanguageHelper
 import com.github.cvzi.darkmodewallpaper.BuildConfig
-import com.github.cvzi.darkmodewallpaper.DONATE_HTML
 import com.github.cvzi.darkmodewallpaper.R
+import com.github.cvzi.darkmodewallpaper.applySystemBarsPadding
 import com.github.cvzi.darkmodewallpaper.databinding.ActivityAboutBinding
+import com.github.cvzi.darkmodewallpaper.openExternalUrl
 import com.github.cvzi.darkmodewallpaper.safeDismiss
 import com.github.cvzi.darkmodewallpaper.setHtmlText
-import androidx.core.net.toUri
 
 class AboutActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAboutBinding
+
+    override fun attachBaseContext(newBase: Context?) {
+        super.attachBaseContext(newBase?.let { AppLanguageHelper.wrap(it) })
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        AppLanguageHelper.applyToDefaultLocale()
+        super.onConfigurationChanged(newConfig)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppLanguageHelper.applyToDefaultLocale()
         super.onCreate(savedInstanceState)
 
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.scrollViewAbout.applySystemBarsPadding()
+
+        supportActionBar?.apply {
+            title = getString(R.string.about)
+            setDisplayHomeAsUpEnabled(true)
+        }
 
         setHtmlText(binding.textViewAboutLicense, R.string.about_license)
 
-        val buttonAboutOpenSourceLicenses =
-            binding.buttonAboutOpenSourceLicenses
-        buttonAboutOpenSourceLicenses.setOnClickListener {
+        binding.buttonHaokeTools.setOnClickListener {
+            openExternalUrl(getString(R.string.haoke_website_url))
+        }
+
+        binding.buttonAboutOpenSourceLicenses.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle(getString(R.string.about_open_source_licenses))
                 .setView(WebView(this).apply {
@@ -68,23 +89,26 @@ class AboutActivity : AppCompatActivity() {
 
         setHtmlText(binding.textViewTranslate, R.string.about_translate)
 
-        setHtmlText(binding.textViewDonate, DONATE_HTML)
+        setHtmlText(binding.textViewDonate, R.string.donate_html)
 
         binding.buttonAboutUpdates.setOnClickListener {
-            val uri = getString(
+            val url = getString(
                 R.string.about_updates_url,
                 packageName ?: "com.github.cvzi.darkmodewallpaper",
                 BuildConfig.VERSION_CODE.toString(),
                 BuildConfig.VERSION_NAME,
                 BuildConfig.BUILD_TYPE,
                 getString(R.string.about_update_ghrepo)
-            ).toUri()
-            Intent(ACTION_VIEW, uri).apply {
-                if (resolveActivity(packageManager) != null) {
-                    startActivity(this)
-                }
-            }
+            )
+            openExternalUrl(url)
         }
+    }
 
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == android.R.id.home) {
+            finish()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 }

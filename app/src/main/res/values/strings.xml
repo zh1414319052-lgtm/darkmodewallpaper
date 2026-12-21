@@ -2,45 +2,62 @@
     This file is part of DarkModeLiveWallpaper (github.com/cvzi/darkmodewallpaper).
 -->
 <resources>
-    <string name="app_name">DarkModeLiveWallpaper</string>
+    <string name="app_name">Dark Mode Live Wallpaper</string>
 
     <string name="use_as_day_home">Day home screen wallpaper</string>
     <string name="use_as_night_home">Night home screen wallpaper</string>
     <string name="use_as_day_lock">Day lock screen wallpaper</string>
     <string name="use_as_night_lock">Night lock screen wallpaper</string>
 
-    <string name="wallpaper_label">DarkModeWallpaper</string>
-    <string name="wallpaper_description">Automatically changes wallpaper to fit Light/Dark theme</string>
-    <string name="wallpaper_is_loading">loading…</string>
+    <string name="wallpaper_label">Dark Mode Live Wallpaper</string>
+    <string name="wallpaper_description">Automatically changes wallpaper to match Light/Dark theme</string>
+    <string name="wallpaper_is_loading">Loading…</string>
+    <string name="wallpaper_no_image_file">No wallpaper image set</string>
+    <string name="wallpaper_load_failed">Failed to load %1$s</string>
 
-    <string name="color_chooser_day">Choose day time overlay color</string>
-    <string name="color_chooser_night">Choose night time overlay color</string>
+    <string name="color_chooser_day">Choose daytime overlay color</string>
+    <string name="color_chooser_night">Choose nighttime overlay color</string>
 
     <string name="status_darkmode">Dark mode status:</string>
-    <string name="status_darkmode_day">Day time/Light theme</string>
-    <string name="status_darkmode_night">Night time/Dark theme</string>
+    <string name="status_darkmode_day">Daytime / Light theme</string>
+    <string name="status_darkmode_night">Nighttime / Dark theme</string>
 
     <string name="status_requested_image_size">Recommended image size:</string>
     <string name="status_screen_size">Screen size:</string>
-    <!-- For example: 720x1080 -->
-    <string name="resolution_width_x_height" translatable="false">%1$dx%2$d</string>
 
-    <!-- For example: Select image (Day time/Home screen) -->
-    <string name="wallpaper_file_chooser_title">Select image (%1$s/%2$s)</string>
-    <string name="wallpaper_file_chooser_day_time">Day time</string>
-    <string name="wallpaper_file_chooser_night_time">Night time</string>
+    <string name="debug_information">Debug information</string>
+    <string name="debug_render_area">Render area:</string>
+    <string name="debug_image_size">Image size:</string>
+    <string name="debug_requested_size">Requested size:</string>
+    <string name="debug_scrolling_status">Scrolling status:</string>
+    <string name="debug_zoom_status">Zoom status:</string>
+    <string name="debug_wallpaper_colors">Wallpaper colors for launcher:</string>
+    <string name="debug_undefined">Undefined</string>
+    <string name="debug_not_requested_yet">Not requested yet</string>
+    <string name="debug_scaled_to">%1$s (scaled to %2$s)</string>
+    <string name="debug_yes">Yes</string>
+    <string name="debug_no">No</string>
+    <string name="debug_dark_text_supported">%1$sDark text supported: %2$s</string>
+    <string name="debug_dark_theme_supported">%1$sDark theme supported: %2$s</string>
+
+    <!-- For example: Select image (Daytime / Home screen) -->
+    <string name="wallpaper_file_chooser_title">Select image (%1$s / %2$s)</string>
+    <string name="wallpaper_file_chooser_day_time">Daytime</string>
+    <string name="wallpaper_file_chooser_night_time">Nighttime</string>
     <string name="wallpaper_file_chooser_home_screen">Home screen</string>
     <string name="wallpaper_file_chooser_lock_screen">Lock screen</string>
 
     <string name="wallpaper_import_dialog_title">Import current wallpaper</string>
+    <string name="wallpaper_import_android13_warning">(This function may be unavailable on Android 13 and higher because the system restricts wallpaper read permission.)\n\n</string>
     <string name="wallpaper_import_dialog_message">Would you like to import your current wallpaper?
-\n\n(may not work for live wallpapers)
-\n\nAsks for storage permission in the next step.
-\nYou can safely revoke the permission when the wallpaper was imported.</string>
+\n\n(May not work for live wallpapers.)
+\n\nStorage permission will be requested in the next step.
+\nYou can safely revoke the permission after the wallpaper has been imported.</string>
     <!-- For example: Wallpaper imported /sdcard/Pictures/day.png -->
     <string name="wallpaper_import_success">Wallpaper imported\n%1$s</string>
     <string name="wallpaper_import_failed">Could not retrieve image</string>
-    <string name="wallpaper_import_permission_missing">The storage permission is needed to import a wallpaper!</string>
+    <string name="wallpaper_import_permission_missing">Storage permission is needed to import a wallpaper.</string>
+    <string name="wallpaper_import_denied">Permission to import wallpaper was denied. If you did not see a permission dialog, Android 13+ may have denied the permission automatically.\n\nYou can still export your current wallpaper using a separate companion app and then import the image here.\n\nOpen the companion app page?\n\nhttps://f-droid.org/packages/com.github.cvzi.wallpaperexport/</string>
 
     <string name="image_file_import_error">Could not import image</string>
     <string name="image_file_import_loading_title">Importing image file</string>
@@ -52,64 +69,104 @@
     <string name="button_import_wallpaper">Import wallpaper</string>
     <string name="button_more_settings">Advanced settings</string>
     <string name="button_apply_wallpaper">Apply as wallpaper</string>
-    <string name="apply_wallpaper_unavailable">Please set the wallpaper manually from the Android settings</string>
+    <string name="apply_wallpaper_unavailable">Please set the wallpaper manually from Android system settings</string>
     <string name="button_lock_screen_settings">Lock screen</string>
     <string name="switch_only_use_color">Only color</string>
     <string name="switch_use_color_overlay">Color overlay</string>
     <string name="color">Color</string>
     <string name="button_select_image">Select image</string>
-    <string name="heading_day_time_settings">Day time</string>
-    <string name="heading_night_time_settings">Night time</string>
-    <string name="dialog_advanced_title">Actions:</string>
+    <string name="heading_day_time_settings">Daytime</string>
+    <string name="heading_night_time_settings">Nighttime</string>
+    <string name="dialog_advanced_title">Actions</string>
     <string name="dialog_button_preview">Preview wallpaper</string>
-    <string name="dialog_button_advanced">Contrast &amp; Brightness</string>
+    <string name="dialog_button_advanced">Contrast, Brightness &amp; Blur</string>
     <string name="dialog_button_select_image">Select another image</string>
     <string name="dialog_button_delete_image">Delete image</string>
     <string name="switch_separate_lock_screen_settings">Separate lock screen settings</string>
     <string name="switch_separate_lock_screen_settings_description">Enable to use separate lock screen settings</string>
     <string name="switch_animate_from_lock_screen">Animate transition to home screen wallpaper after unlock</string>
-    <string name="switch_animate_from_lock_screen_description">Enable to use an animation from lock screen to home screen wallpaper after unlock</string>
+    <string name="switch_animate_from_lock_screen_description">Enable a smooth transition animation from lock screen to home screen wallpaper after unlock</string>
     <string name="lock_symbol_description">Lock screen symbol</string>
-    <string name="sun_symbol_description">Sun/Day</string>
-    <string name="moon_symbol_description">Moon/Night</string>
+    <string name="sun_symbol_description">Sun / Daytime</string>
+    <string name="moon_symbol_description">Moon / Nighttime</string>
     <string name="button_select_color_description">Select color</string>
-    <string name="switch_reuse_day_image_for_night">Use day time image</string>
-    <string name="switch_reuse_day_image_for_night_description">Use separate night time wallpaper or reuse day time wallpaper</string>
+    <string name="switch_reuse_day_image_for_night">Use daytime image</string>
+    <string name="switch_reuse_day_image_for_night_description">Use a separate nighttime wallpaper or reuse the daytime wallpaper</string>
     <string name="text_lock_screen_explanation">If you enable the switch at the top, you can set different wallpapers and different colors for the lock screen.
-\nUnfortunately, this does not work on all phones because some phone manufacturers set their own lock screen wallpaper and won\'t let you change it.
-\n\nMake sure to press \"Home screen and lock screen\", when you set the live wallpaper.
+\nUnfortunately, this does not work on all phones because some manufacturers use their own lock screen wallpaper and do not allow live wallpapers on the lock screen.
+\n\nMake sure to choose \"Home screen and lock screen\" when setting the live wallpaper.
 \n\nThe lock screen image should match the screen size. If it is larger than the screen, it will be scaled and centered.\n</string>
+
     <string name="about">About</string>
-    <string name="about_issues"><![CDATA[You found a problem or you have a suggestion?<br>Open an issue at <a href="https://github.com/cvzi/darkmodewallpaper/issues">github.com/cvzi/darkmodewallpaper/issues</a>]]></string>
+    <string name="about_haoke_edition">Community-enhanced build based on DarkModeLiveWallpaper (cvzi)</string>
+    <string name="about_haoke_tools">Haoke Tools</string>
+    <string name="about_open_browser_failed">No browser app found to open this link.</string>
+    <string name="about_open_source_licenses">Open source licenses</string>
+    <string name="about_version"><![CDATA[Version: <a href="https://github.com/cvzi/darkmodewallpaper/blob/main/CHANGELOG.md">%1$s (%2$d)</a> %3$s]]></string>
+    <string name="about_button_check_for_updates">Check upstream updates</string>
+    <string name="about_issues"><![CDATA[Found a problem or have a suggestion?<br>Open an issue at <a href="https://github.com/cvzi/darkmodewallpaper/issues">github.com/cvzi/darkmodewallpaper/issues</a>]]></string>
+    <string name="about_translate"><![CDATA[Would you like to help translate the upstream app into other languages?<br>Contribute on <a href="https://crowdin.com/project/darkmodewallpaper">crowdin.com/project/darkmodewallpaper</a> or <a href="mailto:cuzi-android@openmail.cc?subject=Translate%%20DarkModeLiveWallpaper%%20app">email the author</a>.]]></string>
+    <string name="donate_html"><![CDATA[&#x1f49c; <a href="https://cvzi.github.io/.github/">Donate &amp; Support</a>]]></string>
+
     <string name="start_time">Start time:</string>
     <string name="end_time">End time:</string>
     <string name="night_mode_trigger">Night mode trigger:</string>
     <string name="night_mode_trigger_follow_system">Follow system</string>
     <string name="night_mode_trigger_time_range">Time range</string>
     <string name="zoom_effect">Zoom effect:</string>
-    <string name="zoom_effect_description">On Android 11+ a \"zoom in\" animation happens when you pull down the notifications area or when you open the recent apps overview.</string>
+    <string name="zoom_effect_description">On Android 11+, a \"zoom in\" animation happens when you pull down the notification shade or open the recent apps overview.</string>
+    <string name="seek_bar_brightness">Brightness:</string>
+    <string name="seek_bar_contrast">Contrast:</string>
     <string name="seek_bar_blur">Blur:</string>
+    <string name="button_reset_advanced_description">Reset brightness, contrast, and blur</string>
     <string name="scrolling_mode">Scrolling:</string>
     <string name="scrolling_mode_value_automatic">Auto</string>
     <string name="scrolling_mode_value_on">On</string>
     <string name="scrolling_mode_value_off">Off</string>
     <string name="scrolling_mode_value_inverse">Reverse</string>
+
+    <string name="preview_loading">Loading…</string>
+    <string name="preview_failed_to_load">Failed to load image</string>
+    <string name="preview_failed_to_read">Failed to read image</string>
+    <string name="preview_no_image_set">No image set</string>
+    <string name="preview_error">Error</string>
+
     <string name="setting_inform_new_wallpaper_colors_heading">Immediately inform Android about new wallpaper colors after unlock</string>
     <string name="setting_inform_new_wallpaper_colors_toggle_wait">Wait</string>
     <string name="setting_inform_new_wallpaper_colors_toggle_immediately">Immediately</string>
-    <string name="setting_inform_new_wallpaper_colors_description"><![CDATA[When you unlock your phone and the lock-screen wallpaper changes into the home-screen wallpaper, the app needs to inform Android about the color of the wallpaper.
-Android changes the design and font colors according to the new colors.
-Depending on the wallpaper colors this can cause a flicker of the screen.
-Normally the colors are sent immediately after unlocking the phone.
-If you see flickering, set this option to \"Wait\" and instead the colors will be sent once you open an app.]]></string>
-    <string name="blur_unavailable_in_animations">Can\'t blur animated images</string>
-    <string name="setting_inform_wallpaper_colors_heading">Inform Android about lockscreen wallpaper colors</string>
-    <string name="setting_inform_wallpaper_colors_description">If you still see flickering, you can try to disable informing Android about lockscreen colors.</string>
-    <string name="setting_clear_memory_heading">Automatically remove wallpaper images from memory</string>
-    <string name="setting_clear_memory_description">If your device is running low on memory, Android can ask apps to release memory. If this switch is enabled, the app will release the wallpaper images from memory.</string>
-    <string name="setting_manual_colors_heading">Set the colors that Android and the launcher receive</string>
-    <string name="setting_manual_colors_description">The colors may be used by the launcher to modify text color, drawer color, etc.\nNormally the colors are generated from the wallpaper image. Enable the switches to choose up to three different colors:</string>
+    <string name="setting_inform_new_wallpaper_colors_description"><![CDATA[When you unlock your phone and the lock-screen wallpaper transitions to the home-screen wallpaper, the app informs Android about the wallpaper colors.
+Android adapts UI accents and font colors according to those colors.
+Depending on the wallpaper colors this may cause a brief screen flicker.
+Normally colors are sent immediately after unlocking.
+If you notice flickering, set this option to \"Wait\" so colors are sent once you open an app.]]></string>
+    <string name="blur_unavailable_in_animations">Blur is not supported for animated images</string>
+    <string name="setting_inform_wallpaper_colors_heading">Inform Android about lock screen wallpaper colors</string>
+    <string name="setting_inform_wallpaper_colors_description">If you still see flickering, you can try disabling wallpaper color notifications for the lock screen.</string>
+    <string name="setting_clear_memory_heading">Automatically release wallpaper images from memory</string>
+    <string name="setting_clear_memory_description">When your device is low on memory, Android can ask apps to free memory. When enabled, cached wallpaper images will be released automatically.</string>
+    <string name="setting_manual_colors_heading">Set the colors reported to Android and the launcher</string>
+    <string name="setting_manual_colors_description">The launcher may use these colors for icon text color, app drawer background, and Material You accents.\nNormally colors are generated from the wallpaper image. Enable a switch to choose up to three custom colors:</string>
     <string name="setting_button_insert_current_values">Insert current values</string>
     <string name="setting_button_apply">Apply</string>
+    <string name="setting_button_reset_colors">Reset colors</string>
+    <string name="setting_colors_home_day">Home / Day</string>
+    <string name="setting_colors_home_night">Home / Night</string>
+    <string name="setting_colors_lock_day">Lock / Day</string>
+    <string name="setting_colors_lock_night">Lock / Night</string>
+    <string name="setting_color_primary">Primary color</string>
+    <string name="setting_color_secondary">Secondary color</string>
+    <string name="setting_color_tertiary">Tertiary color</string>
+    <string name="setting_color_chooser_title">%1$s · %2$s</string>
+    <string name="setting_hint_light_text">LIGHT\nTEXT</string>
+    <string name="setting_hint_dark_text">DARK\nTEXT</string>
+    <string name="setting_hint_light_theme">LIGHT\nTHEME</string>
+    <string name="setting_hint_dark_theme">DARK\nTHEME</string>
+    <string name="setting_android31_hints_explanation">DARK_TEXT\nIndicates that dark text is preferred over the current wallpaper (for example, a launcher may switch label text to black).\n\nDARK_THEME\nIndicates that a dark theme is preferred over the current wallpaper (for example, a launcher may switch its drawer background to dark).</string>
+    <string name="setting_android_reference_html"><![CDATA[For more details, see <a href="https://developer.android.com/reference/android/app/WallpaperColors">Android WallpaperColors documentation</a>.]]></string>
+    <string name="setting_retrieve_colors_failed">Could not retrieve current wallpaper colors</string>
+    <string name="setting_import_colors_dialog_title">Which presets should be replaced with the current colors?</string>
+    <string name="setting_lux_heading">Switch to night wallpaper when ambient light is dark</string>
+    <string name="setting_lux_description">Choose the ambient light threshold (lux) for switching from daytime to nighttime wallpaper. Higher values trigger nighttime wallpaper in brighter environments.</string>
+    <string name="setting_lux_current_value">Current ambient light sensor value:</string>
 
 </resources>

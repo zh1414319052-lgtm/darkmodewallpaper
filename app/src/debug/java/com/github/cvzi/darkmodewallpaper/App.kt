@@ -18,11 +18,10 @@
 */
 package com.github.cvzi.darkmodewallpaper
 
-import android.app.Application
 import android.os.StrictMode
 import android.os.StrictMode.VmPolicy
 
-class App : Application() {
+class App : DarkModeWallpaperApp() {
     init {
         StrictMode.setThreadPolicy(
             StrictMode.ThreadPolicy.Builder()

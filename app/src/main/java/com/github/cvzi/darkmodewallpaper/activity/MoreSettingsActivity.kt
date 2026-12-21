@@ -18,11 +18,12 @@
 */
 package com.github.cvzi.darkmodewallpaper.activity
 
-import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.WallpaperColors
 import android.app.WallpaperManager
+import android.content.Context
 import android.content.DialogInterface
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
@@ -32,12 +33,14 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
+import android.view.MenuItem
 import android.widget.SeekBar
 import android.widget.Toast
 import android.widget.ToggleButton
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
+import com.github.cvzi.darkmodewallpaper.AppLanguageHelper
 import com.github.cvzi.darkmodewallpaper.DAY
 import com.github.cvzi.darkmodewallpaper.DarkWallpaperService
 import com.github.cvzi.darkmodewallpaper.DayOrNight
@@ -46,6 +49,7 @@ import com.github.cvzi.darkmodewallpaper.Preferences
 import com.github.cvzi.darkmodewallpaper.R
 import com.github.cvzi.darkmodewallpaper.StaticDayAndNightProvider
 import com.github.cvzi.darkmodewallpaper.WallpaperColorsEditor
+import com.github.cvzi.darkmodewallpaper.applySystemBarsPadding
 import com.github.cvzi.darkmodewallpaper.checkeredBackground
 import com.github.cvzi.darkmodewallpaper.colorChooserDialog
 import com.github.cvzi.darkmodewallpaper.databinding.ActivityMoreSettingsBinding
@@ -58,8 +62,8 @@ import com.github.cvzi.darkmodewallpaper.supportsDarkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlin.math.max
 import kotlin.math.min
-
 
 /**
  * Advanced/More settings
@@ -71,7 +75,17 @@ class MoreSettingsActivity : AppCompatActivity() {
     private lateinit var checkeredBackground: BitmapDrawable
     private var defaultButtonTextColor: Int = Color.BLACK
 
+    override fun attachBaseContext(newBase: Context?) {
+        super.attachBaseContext(newBase?.let { AppLanguageHelper.wrap(it) })
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        AppLanguageHelper.applyToDefaultLocale()
+        super.onConfigurationChanged(newConfig)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppLanguageHelper.applyToDefaultLocale()
         super.onCreate(savedInstanceState)
         preferencesGlobal = Preferences(this, R.string.pref_file)
         imageProvider = StaticDayAndNightProvider(this)
@@ -79,6 +93,12 @@ class MoreSettingsActivity : AppCompatActivity() {
         binding = ActivityMoreSettingsBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+        binding.scrollViewMoreSettings.applySystemBarsPadding()
+
+        supportActionBar?.apply {
+            title = getString(R.string.button_more_settings)
+            setDisplayHomeAsUpEnabled(true)
+        }
 
         checkeredBackground =
             checkeredBackground().toDrawable(resources).apply {
@@ -86,13 +106,21 @@ class MoreSettingsActivity : AppCompatActivity() {
                 setTargetDensity(resources.displayMetrics.densityDpi * 2)
             }
 
+        val labelHomeDay = getString(R.string.setting_colors_home_day)
+        val labelHomeNight = getString(R.string.setting_colors_home_night)
+        val labelLockDay = getString(R.string.setting_colors_lock_day)
+        val labelLockNight = getString(R.string.setting_colors_lock_night)
+        val labelPrimary = getString(R.string.setting_color_primary)
+        val labelSecondary = getString(R.string.setting_color_secondary)
+        val labelTertiary = getString(R.string.setting_color_tertiary)
+
         binding.apply {
 
             defaultButtonTextColor = binding.buttonNotifyColorsChanged.currentTextColor
 
             setHtmlText(
                 binding.textViewLinkAndroidReference,
-                "For more information see <a href=\"https://developer.android.com/reference/android/app/WallpaperColors\">https://developer.android.com/reference/android/app/WallpaperColors</a>"
+                R.string.setting_android_reference_html
             )
 
             toggleButtonNotifyColorsImmediately.setOnCheckedChangeListener { _, isChecked ->
@@ -113,10 +141,11 @@ class MoreSettingsActivity : AppCompatActivity() {
                     val colors = WallpaperManager.getInstance(this@MoreSettingsActivity)
                         .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
                     runOnUiThread {
+                        if (isDestroyed || isFinishing) return@runOnUiThread
                         if (colors == null) {
                             Toast.makeText(
                                 this@MoreSettingsActivity,
-                                "Could not retrieve current colors",
+                                R.string.setting_retrieve_colors_failed,
                                 Toast.LENGTH_LONG
                             ).show()
                         } else {
@@ -126,100 +155,96 @@ class MoreSettingsActivity : AppCompatActivity() {
                 }
             }
 
-            @SuppressLint("SetTextI18n")
-            homeDayColors.switchUseCustomColors.text = "Home/Day"
-            @SuppressLint("SetTextI18n")
-            homeNightColors.switchUseCustomColors.text = "Home/Night"
-            @SuppressLint("SetTextI18n")
-            lockDayColors.switchUseCustomColors.text = "Lock/Day"
-            @SuppressLint("SetTextI18n")
-            lockNightColors.switchUseCustomColors.text = "Lock/Night"
+            homeDayColors.switchUseCustomColors.text = labelHomeDay
+            homeNightColors.switchUseCustomColors.text = labelHomeNight
+            lockDayColors.switchUseCustomColors.text = labelLockDay
+            lockNightColors.switchUseCustomColors.text = labelLockNight
 
             homeDayColors.viewColorPrimary.setOnClickListener {
-                openColorChooser(DAY, isLockScreen = false, "Home/Day/Primary", {
-                    it?.primaryColor
-                }, { color, editor ->
-                    editor.setPrimaryColor(color)
-                })
+                openColorChooser(
+                    DAY, isLockScreen = false,
+                    getString(R.string.setting_color_chooser_title, labelHomeDay, labelPrimary),
+                    { it?.primaryColor }, { color, editor -> editor.setPrimaryColor(color) }
+                )
             }
             homeDayColors.viewColorSecondary.setOnClickListener {
-                openColorChooser(DAY, isLockScreen = false, "Home/Day/Secondary", {
-                    it?.secondaryColor
-                }, { color, editor ->
-                    editor.setSecondaryColor(color)
-                })
+                openColorChooser(
+                    DAY, isLockScreen = false,
+                    getString(R.string.setting_color_chooser_title, labelHomeDay, labelSecondary),
+                    { it?.secondaryColor }, { color, editor -> editor.setSecondaryColor(color) }
+                )
             }
             homeDayColors.viewColorTertiary.setOnClickListener {
-                openColorChooser(DAY, isLockScreen = false, "Home/Day/Tertiary", {
-                    it?.tertiaryColor
-                }, { color, editor ->
-                    editor.setTertiaryColor(color)
-                })
+                openColorChooser(
+                    DAY, isLockScreen = false,
+                    getString(R.string.setting_color_chooser_title, labelHomeDay, labelTertiary),
+                    { it?.tertiaryColor }, { color, editor -> editor.setTertiaryColor(color) }
+                )
             }
             homeNightColors.viewColorPrimary.setOnClickListener {
-                openColorChooser(NIGHT, isLockScreen = false, "Home/Night/Primary", {
-                    it?.primaryColor
-                }, { color, editor ->
-                    editor.setPrimaryColor(color)
-                })
+                openColorChooser(
+                    NIGHT, isLockScreen = false,
+                    getString(R.string.setting_color_chooser_title, labelHomeNight, labelPrimary),
+                    { it?.primaryColor }, { color, editor -> editor.setPrimaryColor(color) }
+                )
             }
             homeNightColors.viewColorSecondary.setOnClickListener {
-                openColorChooser(NIGHT, isLockScreen = false, "Home/Night/Secondary", {
-                    it?.secondaryColor
-                }, { color, editor ->
-                    editor.setSecondaryColor(color)
-                })
+                openColorChooser(
+                    NIGHT, isLockScreen = false,
+                    getString(R.string.setting_color_chooser_title, labelHomeNight, labelSecondary),
+                    { it?.secondaryColor }, { color, editor -> editor.setSecondaryColor(color) }
+                )
             }
             homeNightColors.viewColorTertiary.setOnClickListener {
-                openColorChooser(NIGHT, isLockScreen = false, "Home/Night/Tertiary", {
-                    it?.tertiaryColor
-                }, { color, editor ->
-                    editor.setTertiaryColor(color)
-                })
+                openColorChooser(
+                    NIGHT, isLockScreen = false,
+                    getString(R.string.setting_color_chooser_title, labelHomeNight, labelTertiary),
+                    { it?.tertiaryColor }, { color, editor -> editor.setTertiaryColor(color) }
+                )
             }
 
             lockDayColors.viewColorPrimary.setOnClickListener {
-                openColorChooser(DAY, isLockScreen = true, "Lock/Day/Primary", {
-                    it?.primaryColor
-                }, { color, editor ->
-                    editor.setPrimaryColor(color)
-                })
+                openColorChooser(
+                    DAY, isLockScreen = true,
+                    getString(R.string.setting_color_chooser_title, labelLockDay, labelPrimary),
+                    { it?.primaryColor }, { color, editor -> editor.setPrimaryColor(color) }
+                )
             }
             lockDayColors.viewColorSecondary.setOnClickListener {
-                openColorChooser(DAY, isLockScreen = true, "Lock/Day/Secondary", {
-                    it?.secondaryColor
-                }, { color, editor ->
-                    editor.setSecondaryColor(color)
-                })
+                openColorChooser(
+                    DAY, isLockScreen = true,
+                    getString(R.string.setting_color_chooser_title, labelLockDay, labelSecondary),
+                    { it?.secondaryColor }, { color, editor -> editor.setSecondaryColor(color) }
+                )
             }
             lockDayColors.viewColorTertiary.setOnClickListener {
-                openColorChooser(DAY, isLockScreen = true, "Lock/Day/Tertiary", {
-                    it?.tertiaryColor
-                }, { color, editor ->
-                    editor.setTertiaryColor(color)
-                })
+                openColorChooser(
+                    DAY, isLockScreen = true,
+                    getString(R.string.setting_color_chooser_title, labelLockDay, labelTertiary),
+                    { it?.tertiaryColor }, { color, editor -> editor.setTertiaryColor(color) }
+                )
             }
 
             lockNightColors.viewColorPrimary.setOnClickListener {
-                openColorChooser(NIGHT, isLockScreen = true, "Lock/Night/Primary", {
-                    it?.primaryColor
-                }, { color, editor ->
-                    editor.setPrimaryColor(color)
-                })
+                openColorChooser(
+                    NIGHT, isLockScreen = true,
+                    getString(R.string.setting_color_chooser_title, labelLockNight, labelPrimary),
+                    { it?.primaryColor }, { color, editor -> editor.setPrimaryColor(color) }
+                )
             }
             lockNightColors.viewColorSecondary.setOnClickListener {
-                openColorChooser(NIGHT, isLockScreen = true, "Lock/Night/Secondary", {
-                    it?.secondaryColor
-                }, { color, editor ->
-                    editor.setSecondaryColor(color)
-                })
+                openColorChooser(
+                    NIGHT, isLockScreen = true,
+                    getString(R.string.setting_color_chooser_title, labelLockNight, labelSecondary),
+                    { it?.secondaryColor }, { color, editor -> editor.setSecondaryColor(color) }
+                )
             }
             lockNightColors.viewColorTertiary.setOnClickListener {
-                openColorChooser(NIGHT, isLockScreen = true, "Lock/Night/Tertiary", {
-                    it?.tertiaryColor
-                }, { color, editor ->
-                    editor.setTertiaryColor(color)
-                })
+                openColorChooser(
+                    NIGHT, isLockScreen = true,
+                    getString(R.string.setting_color_chooser_title, labelLockNight, labelTertiary),
+                    { it?.tertiaryColor }, { color, editor -> editor.setTertiaryColor(color) }
+                )
             }
 
             toggleButtonChangeListener(
@@ -294,8 +319,6 @@ class MoreSettingsActivity : AppCompatActivity() {
             }
 
             buttonResetColors.setOnClickListener {
-                // Reset all custom colors, dark text/theme and disable toggles
-
                 val transparent = WallpaperColors(Color.valueOf(Color.TRANSPARENT), null, null)
 
                 imageProvider.setWallpaperColors(DAY, isLockScreen = false, transparent)
@@ -310,6 +333,7 @@ class MoreSettingsActivity : AppCompatActivity() {
 
                 updateCustomColorToggles()
                 displayWallpaperColors()
+                DarkWallpaperService.notifyColorsChanged()
             }
 
             seekBarCurrentLux.max = 200
@@ -321,9 +345,12 @@ class MoreSettingsActivity : AppCompatActivity() {
                     progress: Int,
                     fromUser: Boolean
                 ) {
-                    preferencesGlobal.luxThreshold = progress
-                    binding.editTextLuxThreshold.setText(progress.toString())
-                    toggleButtonLuxThreshold.isChecked = progress > 0
+                    val sanitized = max(0, progress)
+                    preferencesGlobal.luxThreshold = if (sanitized > 0) sanitized else -1
+                    binding.editTextLuxThreshold.setText(sanitized.toString())
+                    if (toggleButtonLuxThreshold.isChecked != (sanitized > 0)) {
+                        toggleButtonLuxThreshold.isChecked = sanitized > 0
+                    }
                     DarkWallpaperService.updateLuxThreshold()
                 }
 
@@ -331,19 +358,29 @@ class MoreSettingsActivity : AppCompatActivity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar) {}
             })
             toggleButtonLuxThreshold.setOnCheckedChangeListener { _, isChecked ->
-                seekBarLuxThreshold.progress = if (isChecked) {
-                    if (seekBarLuxThreshold.progress > 0) {
-                        seekBarLuxThreshold.progress
-                    } else {
-                        15
-                    }
+                val nextProgress = if (isChecked) {
+                    if (seekBarLuxThreshold.progress > 0) seekBarLuxThreshold.progress else 15
                 } else {
                     0
                 }
-                preferencesGlobal.luxThreshold = seekBarLuxThreshold.progress
+                if (seekBarLuxThreshold.progress != nextProgress) {
+                    seekBarLuxThreshold.progress = nextProgress
+                } else {
+                    preferencesGlobal.luxThreshold = if (nextProgress > 0) nextProgress else -1
+                    binding.editTextLuxThreshold.setText(nextProgress.toString())
+                    DarkWallpaperService.updateLuxThreshold()
+                }
             }
 
         }
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == android.R.id.home) {
+            finish()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     private fun toggleButtonChangeListener(
@@ -389,12 +426,10 @@ class MoreSettingsActivity : AppCompatActivity() {
             })
     }
 
-
     override fun onResume() {
         super.onResume()
 
         binding.apply {
-
             toggleButtonNotifyColorsImmediately.isChecked =
                 preferencesGlobal.notifyColorsImmediatelyAfterUnlock
             toggleButtonNotifyColors.isChecked = preferencesGlobal.notifyColors
@@ -402,8 +437,10 @@ class MoreSettingsActivity : AppCompatActivity() {
 
             updateCustomColorToggles()
 
-            editTextLuxThreshold.setText(preferencesGlobal.luxThreshold.toString())
-            seekBarLuxThreshold.progress = preferencesGlobal.luxThreshold
+            val luxValue = max(0, preferencesGlobal.luxThreshold)
+            editTextLuxThreshold.setText(luxValue.toString())
+            seekBarLuxThreshold.progress = luxValue
+            toggleButtonLuxThreshold.isChecked = luxValue > 0
         }
         displayWallpaperColors()
 
@@ -486,12 +523,12 @@ class MoreSettingsActivity : AppCompatActivity() {
 
     private fun askImportWhichColors(colors: WallpaperColors) {
         val builder = AlertDialog.Builder(this)
-        builder.setTitle("Which colors should be replaced with current colors?")
+        builder.setTitle(R.string.setting_import_colors_dialog_title)
         val choices = arrayOf(
-            "${getString(R.string.wallpaper_file_chooser_day_time)}/${getString(R.string.wallpaper_file_chooser_home_screen)}",
-            "${getString(R.string.wallpaper_file_chooser_night_time)}/${getString(R.string.wallpaper_file_chooser_home_screen)}",
-            "${getString(R.string.wallpaper_file_chooser_day_time)}/${getString(R.string.wallpaper_file_chooser_lock_screen)}",
-            "${getString(R.string.wallpaper_file_chooser_night_time)}/${getString(R.string.wallpaper_file_chooser_lock_screen)}"
+            "${getString(R.string.wallpaper_file_chooser_day_time)} / ${getString(R.string.wallpaper_file_chooser_home_screen)}",
+            "${getString(R.string.wallpaper_file_chooser_night_time)} / ${getString(R.string.wallpaper_file_chooser_home_screen)}",
+            "${getString(R.string.wallpaper_file_chooser_day_time)} / ${getString(R.string.wallpaper_file_chooser_lock_screen)}",
+            "${getString(R.string.wallpaper_file_chooser_night_time)} / ${getString(R.string.wallpaper_file_chooser_lock_screen)}"
         )
         val selection = arrayOf(true, false, false, false)
         builder.setMultiChoiceItems(

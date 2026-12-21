@@ -23,6 +23,7 @@ import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.app.WallpaperColors
 import android.app.WallpaperManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.DialogInterface
@@ -53,9 +54,13 @@ import android.view.WindowInsetsController
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.TimePicker
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.Companion.isPhotoPickerAvailable
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
+import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.github.cvzi.darkmodewallpaper.databinding.DialogColorBinding
 import com.google.android.renderscript.Toolkit
 import java.io.File
@@ -92,11 +97,20 @@ data class StoreFileResult(val success: Boolean, val isAnimated: Boolean)
  * Save the drawable to image file
  */
 fun storeFile(file: File, drawable: Drawable): Boolean {
-    val bitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
-    val canvas = Canvas(bitmap)
-    drawable.setBounds(0, 0, canvas.width, canvas.height)
-    drawable.draw(canvas)
-    return storeFile(file, bitmap)
+    val width = drawable.intrinsicWidth
+    val height = drawable.intrinsicHeight
+    if (width <= 0 || height <= 0) {
+        return false
+    }
+    val bitmap = createBitmap(width, height)
+    return try {
+        val canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, canvas.width, canvas.height)
+        drawable.draw(canvas)
+        storeFile(file, bitmap)
+    } finally {
+        bitmap.recycle()
+    }
 }
 
 /**
@@ -177,16 +191,32 @@ fun storeFile(file: File, inputStream: InputStream, maximumSize: Int): StoreFile
             // Down sample the image
             val bitmap = loadImageFile(tmpFile, maximumSize, maximumSize)
             return if (bitmap != null) {
-                storeFile(file, bitmap)
+                val stored = try {
+                    storeFile(file, bitmap)
+                } finally {
+                    bitmap.recycle()
+                }
                 tmpFile.delete()
-                StoreFileResult(success = true, isAnimated = false)
+                StoreFileResult(success = stored, isAnimated = false)
             } else {
+                tmpFile.delete()
                 StoreFileResult(success = false, isAnimated = false)
             }
         } else {
             file.delete()
-            tmpFile.renameTo(file)
+            if (!tmpFile.renameTo(file)) {
+                try {
+                    tmpFile.copyTo(file, overwrite = true)
+                    tmpFile.delete()
+                } catch (e: IOException) {
+                    Log.e(UTILSTAG, "Failed to move temp file $tmpFile to $file", e)
+                    tmpFile.delete()
+                    return StoreFileResult(success = false, isAnimated = false)
+                }
+            }
         }
+    } else {
+        tmpFile.delete()
     }
     return StoreFileResult(success = success, isAnimated = isAnimated)
 }
@@ -404,7 +434,7 @@ fun scaleBitmap(
         UTILSTAG,
         "scaleBitmap() From ${src.width}x${src.height} -> ${destWidth}x$destHeight or ${desiredMinWidth}x$desiredMinHeight"
     )
-    if (src.width <= 0 && src.height <= 0) {
+    if (src.width <= 0 || src.height <= 0 || destWidth <= 0 || destHeight <= 0 || desiredMinWidth <= 0 || desiredMinHeight <= 0) {
         return ScaledBitmap(src, false)
     }
 
@@ -604,29 +634,39 @@ fun createTimePicker(
     save: ((String) -> Unit)
 ): TimePickerDialog {
     val listener = { _: TimePicker, hour: Int, minute: Int ->
-        save("%02d:%02d".format(hour, minute))
+        save(String.format(Locale.ROOT, "%02d:%02d", hour, minute))
     }
-    val parts = load().split(":")
-    val (hour, minute) = if (parts.size < 2) {
+    val parts = load().trim().split(":")
+    val parsedHour = parts.getOrNull(0)?.toIntOrNull()?.takeIf { it in 0..23 }
+    val parsedMinute = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 0..59 }
+    val (hour, minute) = if (parsedHour == null || parsedMinute == null) {
         // default to current time
         Calendar.getInstance().run {
             Pair(get(Calendar.HOUR_OF_DAY), get(Calendar.MINUTE))
         }
     } else {
-        Pair(parts[0].toInt(), parts[1].toInt())
+        Pair(parsedHour, parsedMinute)
     }
     val is24HourView = DateFormat.is24HourFormat(context)
     return TimePickerDialog(context, listener, hour, minute, is24HourView)
 }
 
 fun timeIsInTimeRange(timeRangeStr: String, now: LocalTime = LocalTime.now()): Boolean {
-    val (startStr, endStr) = timeRangeStr.split("-")
-    val startTime = LocalTime.parse(startStr)
-    val endTime = LocalTime.parse(endStr)
-    return if (startTime.isAfter(endTime)) {
-        !(now.isAfter(endTime) && now.isBefore(startTime))
-    } else {
-        now.isAfter(startTime) && now.isBefore(endTime)
+    val (startTime, endTime) = try {
+        val parts = timeRangeStr.trim().split("-")
+        if (parts.size != 2) {
+            LocalTime.of(20, 0) to LocalTime.of(8, 0)
+        } else {
+            LocalTime.parse(parts[0].trim()) to LocalTime.parse(parts[1].trim())
+        }
+    } catch (e: Exception) {
+        Log.w(UTILSTAG, "Invalid time range '$timeRangeStr', falling back to 20:00-08:00", e)
+        LocalTime.of(20, 0) to LocalTime.of(8, 0)
+    }
+    return when {
+        startTime == endTime -> false
+        startTime.isAfter(endTime) -> !now.isBefore(startTime) || now.isBefore(endTime)
+        else -> !now.isBefore(startTime) && now.isBefore(endTime)
     }
 }
 
@@ -679,17 +719,24 @@ fun Color?.toPrettyString() = this?.let {
 /**
  * Turn WallpaperColors to readable text
  */
-fun WallpaperColors.toPrettyString(prefix: String="") =
+fun WallpaperColors.toPrettyString(prefix: String = "") =
     "${prefix}${primaryColor.toPrettyString()} ${secondaryColor.toPrettyString()} ${tertiaryColor.toPrettyString()} ${
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             "\n" + prettyColorHints(prefix)
         } else ""
     }"
 
+fun WallpaperColors.toPrettyString(context: Context, prefix: String = "") =
+    "${prefix}${primaryColor.toPrettyString()} ${secondaryColor.toPrettyString()} ${tertiaryColor.toPrettyString()}${
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            "\n" + prettyColorHints(context, prefix)
+        } else ""
+    }"
+
 /**
  * Turn WallpaperColors.colorHints to readable text
  */
-fun WallpaperColors.prettyColorHints(prefix: String=""): String {
+fun WallpaperColors.prettyColorHints(prefix: String = ""): String {
     var s = "${prefix}Dark text supported: "
     s += when (supportsDarkText) {
         true -> "yes"
@@ -703,6 +750,17 @@ fun WallpaperColors.prettyColorHints(prefix: String=""): String {
         else -> "undefined"
     }
     return s
+}
+
+fun WallpaperColors.prettyColorHints(context: Context, prefix: String = ""): String {
+    fun boolLabel(value: Boolean?): String = when (value) {
+        true -> context.getString(R.string.debug_yes)
+        false -> context.getString(R.string.debug_no)
+        else -> context.getString(R.string.debug_undefined)
+    }
+    val darkTextLine = context.getString(R.string.debug_dark_text_supported, prefix, boolLabel(supportsDarkText))
+    val darkThemeLine = context.getString(R.string.debug_dark_theme_supported, prefix, boolLabel(supportsDarkTheme))
+    return "$darkTextLine\n$darkThemeLine"
 }
 
 /**
@@ -982,15 +1040,57 @@ fun mix(custom: WallpaperColors, calculated: WallpaperColors?): WallpaperColors 
     if (custom.primaryColor.toArgb() == Color.TRANSPARENT) {
         ce.setPrimaryColor(calculated.primaryColor)
     }
-    val calculatedSecondaryColor = custom.secondaryColor
+    val calculatedSecondaryColor = calculated.secondaryColor
     if ((custom.secondaryColor == null || custom.secondaryColor?.toArgb() == Color.TRANSPARENT) && calculatedSecondaryColor != null) {
         ce.setSecondaryColor(calculatedSecondaryColor)
     }
-    val calculatedTertiaryColor = custom.tertiaryColor
+    val calculatedTertiaryColor = calculated.tertiaryColor
     if ((custom.tertiaryColor == null || custom.tertiaryColor?.toArgb() == Color.TRANSPARENT) && calculatedTertiaryColor != null) {
         ce.setTertiaryColor(calculatedTertiaryColor)
     }
     return ce.build()
+}
+
+/**
+ * Open a URL in the system default external browser only when explicitly triggered by the user.
+ */
+fun Context.openExternalUrl(url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+    if (this !is Activity) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.about_open_browser_failed, Toast.LENGTH_LONG).show()
+    }
+}
+
+/**
+ * Apply edge-to-edge system bars & display cutout padding while preserving XML initial padding.
+ */
+fun View.applySystemBarsPadding(
+    applyTop: Boolean = true,
+    applyBottom: Boolean = true,
+    applyHorizontal: Boolean = true
+) {
+    val initialLeft = paddingLeft
+    val initialTop = paddingTop
+    val initialRight = paddingRight
+    val initialBottom = paddingBottom
+    ViewCompat.setOnApplyWindowInsetsListener(this) { v, windowInsets ->
+        val insets = windowInsets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        v.setPadding(
+            initialLeft + if (applyHorizontal) insets.left else 0,
+            initialTop + if (applyTop) insets.top else 0,
+            initialRight + if (applyHorizontal) insets.right else 0,
+            initialBottom + if (applyBottom) insets.bottom else 0
+        )
+        windowInsets
+    }
+    ViewCompat.requestApplyInsets(this)
 }
 
 

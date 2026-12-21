@@ -23,11 +23,11 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.WallpaperColors
 import android.app.WallpaperManager
+import android.content.Context
 import android.content.ClipData
 import android.content.ComponentName
 import android.content.DialogInterface
 import android.content.Intent
-import android.content.Intent.ACTION_VIEW
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -55,11 +55,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
-import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.core.view.isVisible
+import com.github.cvzi.darkmodewallpaper.AppLanguageHelper
 import com.github.cvzi.darkmodewallpaper.DAY
-import com.github.cvzi.darkmodewallpaper.DONATE_HTML
 import com.github.cvzi.darkmodewallpaper.DarkWallpaperService
 import com.github.cvzi.darkmodewallpaper.DayOrNight
 import com.github.cvzi.darkmodewallpaper.NIGHT
@@ -71,6 +70,7 @@ import com.github.cvzi.darkmodewallpaper.ScrollingMode
 import com.github.cvzi.darkmodewallpaper.StaticDayAndNightProvider
 import com.github.cvzi.darkmodewallpaper.StoreFileResult
 import com.github.cvzi.darkmodewallpaper.applyLiveWallpaper
+import com.github.cvzi.darkmodewallpaper.applySystemBarsPadding
 import com.github.cvzi.darkmodewallpaper.colorChooserDialog
 import com.github.cvzi.darkmodewallpaper.createTimePicker
 import com.github.cvzi.darkmodewallpaper.databinding.ActivityMainBinding
@@ -81,6 +81,7 @@ import com.github.cvzi.darkmodewallpaper.enableFullScreen
 import com.github.cvzi.darkmodewallpaper.getScreenSize
 import com.github.cvzi.darkmodewallpaper.imageChooserIntent
 import com.github.cvzi.darkmodewallpaper.imagePickIntent
+import com.github.cvzi.darkmodewallpaper.openExternalUrl
 import com.github.cvzi.darkmodewallpaper.safeDismiss
 import com.github.cvzi.darkmodewallpaper.setHtmlText
 import com.github.cvzi.darkmodewallpaper.storeFile
@@ -133,12 +134,27 @@ open class MainActivity : AppCompatActivity() {
     private var importFileThread: Thread? = null
 
     private lateinit var advancedLayoutBackPressedCallback: OnBackPressedCallback
+    protected val mainHandler = Handler(Looper.getMainLooper())
+    protected val hideRootRunnable = Runnable {
+        if (isPaused && !isDestroyed && !isFinishing) {
+            binding.layoutRoot.visibility = View.INVISIBLE
+        }
+    }
+    private val statusUpdateRunnable = Runnable {
+        updateStatusValues()
+    }
+
+    override fun attachBaseContext(newBase: Context?) {
+        super.attachBaseContext(newBase?.let { AppLanguageHelper.wrap(it) })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppLanguageHelper.applyToDefaultLocale()
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+        binding.scrollViewMain.applySystemBarsPadding()
 
         // Try moving preferences to device protected storage
         Preferences.movePreferencesToDeviceProtectedStorage(this, getString(R.string.pref_file))
@@ -203,9 +219,8 @@ open class MainActivity : AppCompatActivity() {
         setPreviewDimension(previewViewNight)
 
         binding.buttonLockScreenSettings.setOnClickListener {
-            Handler(Looper.getMainLooper()).postDelayed({
-                binding.layoutRoot.visibility = View.INVISIBLE
-            }, 200)
+            mainHandler.removeCallbacks(hideRootRunnable)
+            mainHandler.postDelayed(hideRootRunnable, 200)
 
             startActivity(Intent(this, LockScreenActivity::class.java))
         }
@@ -461,19 +476,16 @@ open class MainActivity : AppCompatActivity() {
             }
         }
 
-        setHtmlText(binding.textViewDonate, DONATE_HTML)
+        setHtmlText(binding.textViewDonate, R.string.donate_html)
 
-        advancedLayoutBackPressedCallback = object : OnBackPressedCallback(true) {
+        advancedLayoutBackPressedCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 val layoutAdvanced = findViewById<ViewGroup?>(R.id.layoutAdvanced)
                 if (previewViewLayoutIndex >= 0 && layoutAdvanced != null) {
                     goBackFromAdvancedLayout()
                 } else {
-                    if (isEnabled) {
-                        isEnabled = false
-                        onBackPressedDispatcher.onBackPressed()
-                        isEnabled = true
-                    }
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
                 }
             }
         }
@@ -990,10 +1002,10 @@ open class MainActivity : AppCompatActivity() {
         layoutAdvancedBinding.seekBarBlur.setOnSeekBarChangeListener(OnSeekBarProgress { progress ->
             val v = (progress * 106f / 1000f - 5f).coerceIn(0f, 100f)
             onBlurChanged(v)
-            layoutAdvancedBinding.labelBlur.apply {
-                @SuppressLint("SetTextI18n")
-                text = "%.1f".format(v)
-                width = (resources.displayMetrics.density * 40).toInt()
+            layoutAdvancedBinding.labelBlur.text = if (v <= 0.05f) {
+                getString(R.string.seek_bar_blur)
+            } else {
+                String.format(Locale.getDefault(), "%.1f", v)
             }
         })
 
@@ -1056,12 +1068,12 @@ open class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         isPaused = false
+        mainHandler.removeCallbacks(hideRootRunnable)
+        mainHandler.removeCallbacks(statusUpdateRunnable)
 
         binding.layoutRoot.visibility = View.VISIBLE
 
         binding.buttonImportWallpaper.isVisible = !DarkWallpaperService.isRunning()
-
-        binding.layoutRoot.visibility = View.VISIBLE
 
         DarkWallpaperService.invalidate()
 
@@ -1071,28 +1083,26 @@ open class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         isPaused = true
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            binding.layoutRoot.visibility = View.INVISIBLE
-        }, 500)
+        mainHandler.removeCallbacks(statusUpdateRunnable)
+        mainHandler.removeCallbacks(hideRootRunnable)
+        mainHandler.postDelayed(hideRootRunnable, 500)
     }
 
     override fun onDestroy() {
-        Handler(Looper.getMainLooper()).removeCallbacksAndMessages(null)
+        mainHandler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        AppLanguageHelper.applyToDefaultLocale()
         super.onConfigurationChanged(newConfig)
-        when (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) {
-            Configuration.UI_MODE_NIGHT_NO -> {
-                binding.textStatusDayOrNight.text = getString(R.string.status_darkmode_day)
+        binding.textStatusDayOrNight.text = getString(
+            if (isDayOrNightMode() == NIGHT) {
+                R.string.status_darkmode_night
+            } else {
+                R.string.status_darkmode_day
             }
-
-            Configuration.UI_MODE_NIGHT_YES -> {
-                binding.textStatusDayOrNight.text = getString(R.string.status_darkmode_night)
-            }
-        }
+        )
     }
 
 
@@ -1108,21 +1118,17 @@ open class MainActivity : AppCompatActivity() {
                 val systemColors = WallpaperManager.getInstance(this@MainActivity)
                     .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
                 runOnUiThread {
-                    updateStatusValues(systemColors)
-                    Handler(Looper.getMainLooper()).postDelayed(
-                        {
-                            updateStatusValues()
-                        }, delayMillis
-                    )
+                    if (!isDestroyed && !isFinishing && !isPaused) {
+                        updateStatusValues(systemColors)
+                        mainHandler.removeCallbacks(statusUpdateRunnable)
+                        mainHandler.postDelayed(statusUpdateRunnable, delayMillis)
+                    }
                 }
             }
         } else {
             updateStatusValues(colors)
-            Handler(Looper.getMainLooper()).postDelayed(
-                {
-                    updateStatusValues()
-                }, delayMillis
-            )
+            mainHandler.removeCallbacks(statusUpdateRunnable)
+            mainHandler.postDelayed(statusUpdateRunnable, delayMillis)
         }
     }
 
@@ -1133,7 +1139,7 @@ open class MainActivity : AppCompatActivity() {
         binding.apply {
 
             textStatusDayOrNight.text = getString(
-                if (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) {
+                if (isDayOrNightMode() == NIGHT) {
                     R.string.status_darkmode_night
                 } else {
                     R.string.status_darkmode_day
@@ -1153,19 +1159,26 @@ open class MainActivity : AppCompatActivity() {
             textStatusCanvasDimensions.text = DarkWallpaperService.statusCanvasSize.toSizeString()
 
             textStatusImageSize.text = if (DarkWallpaperService.statusScaledImageSize.x > 0) {
-                "${DarkWallpaperService.statusImageSize.toSizeString()} scaled to ${DarkWallpaperService.statusScaledImageSize.toSizeString()}"
+                getString(
+                    R.string.debug_scaled_to,
+                    DarkWallpaperService.statusImageSize.toSizeString(),
+                    DarkWallpaperService.statusScaledImageSize.toSizeString()
+                )
             } else {
                 DarkWallpaperService.statusImageSize.toSizeString()
             }
 
             textStatusRequestedSize.text = DarkWallpaperService.statusRequestedSize.toSizeString()
 
-            textStatusScrolling.text = DarkWallpaperService.statusScrolling.toString()
+            textStatusScrolling.text = getString(
+                if (DarkWallpaperService.statusScrolling) R.string.debug_yes else R.string.debug_no
+            )
 
             textStatusZoom.text =
                 String.format(Locale.getDefault(), "%.2f", DarkWallpaperService.statusZoom)
 
-            textWallpaperColors.text = colors?.toPrettyString() ?: "Not requested yet"
+            textWallpaperColors.text =
+                colors?.toPrettyString(this@MainActivity) ?: getString(R.string.debug_not_requested_yet)
 
             colors?.let {
                 viewColorPrimary.setBackgroundColor(colors.primaryColor.toArgb())
@@ -1208,7 +1221,7 @@ open class MainActivity : AppCompatActivity() {
         builder.setTitle(R.string.wallpaper_import_dialog_title)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             builder.setMessage(
-                "(This function may be broken on Android 13 Tiramisu and higher and you may see a permission error)\n\n" + getString(
+                getString(R.string.wallpaper_import_android13_warning) + getString(
                     R.string.wallpaper_import_dialog_message
                 )
             )
@@ -1362,17 +1375,15 @@ open class MainActivity : AppCompatActivity() {
             val wallpaperExportPackageName = getString(R.string.wallpaper_export_package_name)
             val wallpaperExportFDroidUrl = getString(R.string.wallpaper_export_fdroid_url)
             val intent = packageManager.getLaunchIntentForPackage(wallpaperExportPackageName)
-            if (intent?.resolveActivity(packageManager) != null) {
+            if (intent != null) {
                 intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
-                startActivity(intent)
-            } else {
-                Intent(ACTION_VIEW, wallpaperExportFDroidUrl.toUri()).apply {
-                    if (resolveActivity(packageManager) != null) {
-                        startActivity(Intent.createChooser(this, wallpaperExportFDroidUrl))
-                    } else {
-                        Log.e(TAG, "showWallpaperExportHint: No browser installed")
-                    }
+                try {
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    openExternalUrl(wallpaperExportFDroidUrl)
                 }
+            } else {
+                openExternalUrl(wallpaperExportFDroidUrl)
             }
         }
         builder.setNegativeButton(android.R.string.cancel, null)

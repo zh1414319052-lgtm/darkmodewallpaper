@@ -482,14 +482,16 @@ class Preferences(mContext: Context, private val prefFile: StringRes) {
             }
             WallpaperColors(
                 Color.valueOf(primary),
-                secondary?.let { Color.valueOf(it) },
-                tertiary?.let { Color.valueOf(it) },
+                secondary?.takeUnless { it == Color.TRANSPARENT }?.let { Color.valueOf(it) },
+                tertiary?.takeUnless { it == Color.TRANSPARENT }?.let { Color.valueOf(it) },
                 colorHints
             )
         } else {
             WallpaperColors(
                 Color.valueOf(primary),
-                secondary?.let { Color.valueOf(it) }, tertiary?.let { Color.valueOf(it) })
+                secondary?.takeUnless { it == Color.TRANSPARENT }?.let { Color.valueOf(it) },
+                tertiary?.takeUnless { it == Color.TRANSPARENT }?.let { Color.valueOf(it) }
+            )
         }
     }
 

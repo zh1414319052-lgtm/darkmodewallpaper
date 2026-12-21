@@ -182,6 +182,14 @@ class DarkWallpaperService : WallpaperService() {
 
     private val self = WeakReference(this)
     private lateinit var preferencesGlobal: Preferences
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val localizedResources = AppLanguageHelper.LocalizedResourcesCache()
+    private val delayedInvalidateRunnable = Runnable { invalidate() }
+
+    private fun localizedString(resId: Int, vararg args: Any): String {
+        val res = localizedResources.get(this, resources)
+        return if (args.isEmpty()) res.getString(resId) else res.getString(resId, *args)
+    }
 
     private var engines: ArrayList<WeakReference<WallpaperEngine>> =
         ArrayList()
@@ -279,7 +287,7 @@ class DarkWallpaperService : WallpaperService() {
             SERVICES.remove(self)
             self.clear()
         }
-        Handler(Looper.getMainLooper()).removeCallbacksAndMessages(null)
+        mainHandler.removeCallbacks(delayedInvalidateRunnable)
         unRegisterLightSensor()
         super.onDestroy()
     }
@@ -318,9 +326,8 @@ class DarkWallpaperService : WallpaperService() {
             }
         }
         // Update all wallpapers after 3 seconds
-        Handler(Looper.getMainLooper()).postDelayed({
-            invalidate()
-        }, 3000)
+        mainHandler.removeCallbacks(delayedInvalidateRunnable)
+        mainHandler.postDelayed(delayedInvalidateRunnable, 3000)
     }
 
     private fun updateDayOrNightForAll(newDayOrNight: Boolean? = null, update: Boolean = true) {
@@ -396,6 +403,21 @@ class DarkWallpaperService : WallpaperService() {
         }
     }
 
+    private data class LoadRequest(
+        val imageFile: File,
+        val targetWidth: Int,
+        val targetHeight: Int,
+        val desiredWidth: Int,
+        val desiredHeight: Int,
+        val orientation: Int,
+        val brightness: Float?,
+        val contrast: Float?,
+        val blur: Float?,
+        val scrollingMode: ScrollingMode?,
+        val loadAnimated: Boolean,
+        val cacheKey: String
+    )
+
     private inner class WallpaperEngine : Engine() {
         var dayOrNight: DayOrNight = DAY
         var hasSeparateLockScreenSettings = false
@@ -433,6 +455,20 @@ class DarkWallpaperService : WallpaperService() {
         private var calculateWallpaperColorsLastTime: Long = 0L
         private var calculateWallpaperColorsHelper: WallpaperColorsHelper? = null
         private var notifyColorsOnVisibilityChange = false
+        private var isDestroyed = false
+        private var lastRenderedCacheKey: String? = null
+        private var lastRenderedOverlayColor: Int = 0
+        private var inFlightCacheKey: String? = null
+        private var pendingReload = false
+
+        private val unlockCheckRunnable = Runnable {
+            if (isDestroyed) return@Runnable
+            // Check if the device was already unlocked before the broadcast receiver was ready
+            if (isLockScreen && !keyguardService.isDeviceLocked) {
+                isLockScreen = hasSeparateLockScreenSettings && keyguardService.isDeviceLocked
+                onLockScreenStatusChanged()
+            }
+        }
         fun invalidate() {
             invalid = true
         }
@@ -472,6 +508,10 @@ class DarkWallpaperService : WallpaperService() {
         }
 
         override fun onDestroy() {
+            isDestroyed = true
+            mainHandler.removeCallbacks(runnableUpdate)
+            mainHandler.removeCallbacks(runnableComputeWallpaperColors)
+            mainHandler.removeCallbacks(unlockCheckRunnable)
             synchronized(engines) {
                 engines.remove(self)
             }
@@ -517,27 +557,27 @@ class DarkWallpaperService : WallpaperService() {
                 onUnLockBroadcastReceiver = OnUnLockBroadcastReceiver()
             }
             onUnLockBroadcastReceiver?.register()
-            Handler(Looper.getMainLooper()).postDelayed({
-                // Check if the device was already unlocked before the broadcast receiver was ready
-                if (isLockScreen && !keyguardService.isDeviceLocked) {
-                    // Device was already unlocked
-                    isLockScreen = hasSeparateLockScreenSettings && keyguardService.isDeviceLocked
-                    onLockScreenStatusChanged()
-                }
-            }, 150)
+            mainHandler.removeCallbacks(unlockCheckRunnable)
+            mainHandler.postDelayed(unlockCheckRunnable, 150)
         }
 
         private fun unRegisterOnUnLock() {
+            mainHandler.removeCallbacks(unlockCheckRunnable)
             onUnLockBroadcastReceiver?.unregister()
             onUnLockBroadcastReceiver = null
         }
 
         private fun onLockScreenStatusChanged() {
-            if (fixedConfig) return
+            if (fixedConfig || isDestroyed) return
 
+            val previousWallpaperImage = wallpaperImage
+            val previousCacheKey = lastRenderedCacheKey
+            val previousOverlayColor = lastRenderedOverlayColor
             isLockScreen = hasSeparateLockScreenSettings && keyguardService.isDeviceLocked
             imageProvider.get(dayOrNight, isLockScreen) { newWallpaperImage ->
-                if (isLockScreen != hasSeparateLockScreenSettings && keyguardService.isDeviceLocked) {
+                if (isDestroyed) return@get
+                val actualLockScreen = hasSeparateLockScreenSettings && keyguardService.isDeviceLocked
+                if (isLockScreen != actualLockScreen) {
                     // lock screen status has changed in the meantime -> wrong image was loaded
                     return@get onLockScreenStatusChanged()
                 }
@@ -554,35 +594,35 @@ class DarkWallpaperService : WallpaperService() {
                     unRegisterOnUnLock()
                     blendImages = null
                     if (preferencesGlobal.animateFromLockScreen) {
-                        currentImageFile?.let {
+                        val cachedPrevious = previousCacheKey?.let { imageCache[it] } ?: currentImageFile?.let { file ->
                             val (desiredWidth, desiredHeight) = desiredDimensions()
-                            val key = generateCacheKey(
+                            val fallbackKey = generateCacheKey(
                                 width,
                                 height,
                                 desiredWidth,
                                 desiredHeight,
-                                wallpaperImage?.brightness,
-                                wallpaperImage?.contrast,
-                                wallpaperImage?.blur,
-                                it.absolutePath
+                                previousWallpaperImage?.brightness,
+                                previousWallpaperImage?.contrast,
+                                previousWallpaperImage?.blur,
+                                file.absolutePath
                             )
-                            val scaledBitmapOrDrawable = imageCache[key]
-                            if (scaledBitmapOrDrawable?.isValid() == true) {
-                                // Blend from bitmap/drawable
-                                blendImages = BlendImages(
-                                    scaledBitmapOrDrawable.getBitmapOrDrawable(),
-                                    overlayPaint.color,
-                                    blendFromOffsetXPixel,
-                                    blendFromOffsetYPixel
-                                )
-                            }
+                            imageCache[fallbackKey]
+                        }
+                        if (cachedPrevious?.isValid() == true) {
+                            // Blend from bitmap/drawable
+                            blendImages = BlendImages(
+                                cachedPrevious.getBitmapOrDrawable(),
+                                previousOverlayColor,
+                                blendFromOffsetXPixel,
+                                blendFromOffsetYPixel
+                            )
                         }
 
                         if (blendImages == null) {
                             // Blend from color-only
                             blendImages = BlendImages(
                                 null,
-                                overlayPaint.color,
+                                previousOverlayColor,
                                 blendFromOffsetXPixel,
                                 blendFromOffsetYPixel
                             )
@@ -635,13 +675,20 @@ class DarkWallpaperService : WallpaperService() {
 
 
         override fun notifyColorsChanged() {
+            if (isDestroyed) {
+                return
+            }
             if (isPreview && !isLockScreen && fixedConfig && MainActivity.originalDesiredWidth > 0) {
                 Log.d(TAG, "notifyColorsChanged() blocked because: In-app preview")
             } else if (isPreview && (desiredMinimumWidth < width || desiredMinimumHeight < height)) {
                 Log.d(TAG, "notifyColorsChanged() blocked because: Material you preview")
             } else if (preferencesGlobal.notifyColors || !isLockScreen) {
                 Log.v(TAG, "notifyColorsChanged()")
-                super.notifyColorsChanged()
+                try {
+                    super.notifyColorsChanged()
+                } catch (e: RuntimeException) {
+                    Log.e(TAG, "notifyColorsChanged() failed in wallpaper host", e)
+                }
             }
         }
 
@@ -683,8 +730,10 @@ class DarkWallpaperService : WallpaperService() {
             }
             hasZoom = true
             if (visible && (abs(zoom - newZoom) > 0.04f || newZoom == 0f || newZoom == 1f)) {
-                Handler(Looper.getMainLooper()).post {
-                    updateCanvas()
+                mainHandler.post {
+                    if (!isDestroyed) {
+                        updateCanvas()
+                    }
                 }
             }
             zoom = newZoom
@@ -732,12 +781,20 @@ class DarkWallpaperService : WallpaperService() {
             holder: SurfaceHolder?, format: Int,
             width: Int, height: Int
         ) {
+            if (this.width != width || this.height != height) {
+                waitAnimation = null
+                blendImages = null
+            }
             this.width = width
             this.height = height
             invalid = true
 
             isSecondaryDisplay =
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && displayContext?.display?.displayId != Display.DEFAULT_DISPLAY
+
+            if (visible && width > 0 && height > 0) {
+                update()
+            }
         }
 
         override fun onDesiredSizeChanged(desiredWidth: Int, desiredHeight: Int) {
@@ -773,31 +830,47 @@ class DarkWallpaperService : WallpaperService() {
         }
 
         private fun computeWallpaperColors() {
+            if (isDestroyed) return
             val helper = calculateWallpaperColorsHelper ?: return
             if (System.nanoTime() - calculateWallpaperColorsLastTime > 1000000000L) {
                 // notifyColorsChanged() should only be called every 1 second
                 if (!helper.use()) return
-                val customWallpaperColors = calculateWallpaperColorsHelper?.customWallpaperColors
+                val customWallpaperColors = helper.customWallpaperColors
                 if (customWallpaperColors != null &&
                     customWallpaperColors.primaryColor.toArgb() != Color.TRANSPARENT
                 ) {
                     // Use custom wallpaper colors
-                    wallpaperColors = calculateWallpaperColorsHelper?.customWallpaperColors
+                    wallpaperColors = customWallpaperColors
                     lastWallpaperColors = wallpaperColors
                 } else {
-                    // Calculate wallpaper colors by drawing a frame on a canvas
-                    val bm = createBitmap(width, height)
-                    val canvas = Canvas(bm)
-                    drawOnCanvas(canvas, helper.bitmapOrDrawable, helper.file)
-                    wallpaperColors = WallpaperColors.fromBitmap(bm)
-                    bm.recycle()
+                    if (width <= 0 || height <= 0) {
+                        calculateWallpaperColorsHelper = null
+                        return
+                    }
+                    if (helper.file != null && !helper.bitmapOrDrawable.isValid()) {
+                        calculateWallpaperColorsHelper = null
+                        return
+                    }
+                    // Render onto a small proportionally scaled bitmap (max 256px) to avoid
+                    // multi-megabyte main-thread allocation; WallpaperColors.fromBitmap downscales anyway.
+                    val scaleFactor = minOf(1f, 256f / maxOf(width, height).toFloat())
+                    val sampleWidth = maxOf(1, (width * scaleFactor).toInt())
+                    val sampleHeight = maxOf(1, (height * scaleFactor).toInt())
+                    val bm = createBitmap(sampleWidth, sampleHeight)
+                    try {
+                        val canvas = Canvas(bm)
+                        canvas.scale(sampleWidth.toFloat() / width.toFloat(), sampleHeight.toFloat() / height.toFloat())
+                        drawOnCanvas(canvas, helper.bitmapOrDrawable, helper.file)
+                        wallpaperColors = WallpaperColors.fromBitmap(bm)
+                    } finally {
+                        bm.recycle()
+                    }
                     if (customWallpaperColors != null) {
                         // First color of customWallpaperColors is transparent,
                         // mix custom wallpaper colors with calculated colors
-                        // this will preserve the customs dark text/theme settings
+                        // this will preserve the custom dark text/theme settings
                         wallpaperColors = mix(customWallpaperColors, wallpaperColors)
                     }
-
                 }
                 lastWallpaperColors = wallpaperColors
                 helper.key?.let {
@@ -821,32 +894,45 @@ class DarkWallpaperService : WallpaperService() {
                 }
             } else {
                 Log.d(TAG, "computeWallpaperColors() deferred")
-                Handler(Looper.getMainLooper()).apply {
-                    removeCallbacks(runnableUpdate)
-                    postDelayed(runnableUpdate, 1000)
-                }
+                mainHandler.removeCallbacks(runnableUpdate)
+                mainHandler.postDelayed(runnableUpdate, 1000)
             }
         }
 
-        private fun loadFile(
-            imageFile: File,
-            desiredWidth: Int,
-            desiredHeight: Int,
-            loadAnimated: Boolean
-        ) {
-            if (loadFileThread.get()?.isAlive == true) {
-                // A thread is already running, no use spawning another one
+        private fun loadFile(request: LoadRequest) {
+            if (request.targetWidth <= 0 || request.targetHeight <= 0) {
                 return
             }
+            if (loadFileThread.get()?.isAlive == true) {
+                // Another load is running; remember to reload if parameters/orientation changed
+                if (inFlightCacheKey != request.cacheKey) {
+                    pendingReload = true
+                }
+                return
+            }
+            inFlightCacheKey = request.cacheKey
+            pendingReload = false
             object : Thread("loadFile") {
                 override fun run() {
+                    var loadedBitmap: Bitmap? = null
+                    var loadedDrawable: Drawable? = null
+                    var isDesired = false
+                    var errorMsg: String? = null
+                    var executed = false
                     try {
                         if (loadFileThreadLock.tryLock(50, TimeUnit.MILLISECONDS)) {
+                            executed = true
                             try {
-                                if (loadAnimated) {
-                                    loadFileAnimated(imageFile, desiredWidth, desiredHeight)
+                                if (request.loadAnimated) {
+                                    val result = loadFileAnimated(request)
+                                    loadedDrawable = result.first
+                                    isDesired = result.second
+                                    errorMsg = result.third
                                 } else {
-                                    loadFileBitmap(imageFile, desiredWidth, desiredHeight)
+                                    val result = loadFileBitmap(request)
+                                    loadedBitmap = result.first
+                                    isDesired = result.second
+                                    errorMsg = result.third
                                 }
                             } finally {
                                 loadFileThreadLock.unlock()
@@ -854,24 +940,97 @@ class DarkWallpaperService : WallpaperService() {
                         }
                     } catch (e: InterruptedException) {
                         Log.e(TAG, "loadFile() interrupted", e)
+                    } finally {
+                        mainHandler.post {
+                            onLoadFinished(
+                                request = request,
+                                executed = executed,
+                                loadedBitmap = loadedBitmap,
+                                loadedDrawable = loadedDrawable,
+                                isDesired = isDesired,
+                                errorMsg = errorMsg
+                            )
+                        }
                     }
                 }
             }.apply {
                 start()
                 loadFileThread = WeakReference(this)
             }
-
         }
 
-        private fun loadFileBitmap(imageFile: File, desiredWidth: Int, desiredHeight: Int) {
-            errorLoadingFile = null
+        private fun onLoadFinished(
+            request: LoadRequest,
+            executed: Boolean,
+            loadedBitmap: Bitmap?,
+            loadedDrawable: Drawable?,
+            isDesired: Boolean,
+            errorMsg: String?
+        ) {
+            inFlightCacheKey = null
+            if (isDestroyed) {
+                return
+            }
+            if (!executed) {
+                if (visible) {
+                    mainHandler.removeCallbacks(runnableUpdate)
+                    mainHandler.postDelayed(runnableUpdate, 100)
+                }
+                return
+            }
+
+            // Verify surface dimensions/orientation did not change mid-load (fixes #278 half-black screen)
+            val currentFile = wallpaperImage?.imageFile
+            val (curDesiredW, curDesiredH) = desiredDimensions()
+            val expectedKey = currentFile?.let {
+                generateCacheKey(
+                    width,
+                    height,
+                    curDesiredW,
+                    curDesiredH,
+                    wallpaperImage?.brightness,
+                    wallpaperImage?.contrast,
+                    wallpaperImage?.blur,
+                    it.absolutePath
+                )
+            }
+            val stale = pendingReload ||
+                width != request.targetWidth ||
+                height != request.targetHeight ||
+                resources.configuration.orientation != request.orientation ||
+                (expectedKey != null && expectedKey != request.cacheKey)
+            if (stale) {
+                pendingReload = false
+                invalid = true
+                if (visible) {
+                    update()
+                }
+                return
+            }
+
+            currentImageFile = request.imageFile
+            shouldScroll = shouldScrollingBeEnabled(isDesired, request.scrollingMode)
+            reverseScroll = request.scrollingMode == ScrollingMode.REVERSE
+
+            if (errorMsg != null) {
+                errorLoadingFile = errorMsg
+                errorLoadingFileTime = System.currentTimeMillis()
+                invalid = false
+            } else {
+                errorLoadingFile = null
+            }
+
+            update(BitmapOrDrawable(bitmap = loadedBitmap, drawable = loadedDrawable), isDesired)
+        }
+
+        private fun loadFileBitmap(request: LoadRequest): Triple<Bitmap?, Boolean, String?> {
             var currentBitmap: Bitmap? = null
             var isDesired = false
-            val requestWidth = maxOf(desiredWidth, width)
-            val requestHeight = maxOf(desiredHeight, height)
+            val requestWidth = maxOf(request.desiredWidth, request.targetWidth)
+            val requestHeight = maxOf(request.desiredHeight, request.targetHeight)
             statusRequestedSize.set(requestWidth, requestHeight)
             val originalBitmap = loadImageFile(
-                imageFile,
+                request.imageFile,
                 requestWidth,
                 requestHeight
             )
@@ -879,66 +1038,42 @@ class DarkWallpaperService : WallpaperService() {
             if (originalBitmap != null) {
                 val (bm, isDesiredSize) = scaleAndAdjustBitmap(
                     originalBitmap,
-                    width,
-                    height,
-                    desiredWidth,
-                    desiredHeight,
-                    wallpaperImage?.brightness,
-                    wallpaperImage?.contrast,
-                    wallpaperImage?.blur
+                    request.targetWidth,
+                    request.targetHeight,
+                    request.desiredWidth,
+                    request.desiredHeight,
+                    request.brightness,
+                    request.contrast,
+                    request.blur
                 )
                 isDesired = isDesiredSize
-                shouldScroll = shouldScrollingBeEnabled(
-                    isDesired,
-                    wallpaperImage?.scrollingMode
-                )
-                reverseScroll =
-                    wallpaperImage?.scrollingMode == ScrollingMode.REVERSE
                 currentBitmap = bm
                 if (currentBitmap != originalBitmap) {
                     originalBitmap.recycle()
                 }
-
             } else {
-                Log.e(TAG, "Failed to read image from file $imageFile")
+                Log.e(TAG, "Failed to read image from file ${request.imageFile}")
             }
-            val key = generateCacheKey(
-                width,
-                height,
-                desiredWidth,
-                desiredHeight,
-                wallpaperImage?.brightness,
-                wallpaperImage?.contrast,
-                wallpaperImage?.blur,
-                imageFile.absolutePath
-            )
 
             if (currentBitmap == null) {
-                imageCache.remove(key)
+                imageCache.remove(request.cacheKey)
+                val err = localizedString(R.string.wallpaper_load_failed, request.imageFile.name)
+                return Triple(null, false, err)
             } else {
-                imageCache[key] = ScaledBitmapOrDrawable(ScaledBitmap(currentBitmap, isDesired))
+                imageCache[request.cacheKey] = ScaledBitmapOrDrawable(ScaledBitmap(currentBitmap, isDesired))
+                return Triple(currentBitmap, isDesired, null)
             }
-
-            currentImageFile = imageFile
-
-            if (currentBitmap == null) {
-                errorLoadingFile = "Failed to load $imageFile"
-                errorLoadingFileTime = System.currentTimeMillis()
-                invalid = false
-            }
-            update(BitmapOrDrawable(currentBitmap), isDesired)
         }
 
-        private fun loadFileAnimated(imageFile: File, desiredWidth: Int, desiredHeight: Int) {
-            errorLoadingFile = null
-            val requestWidth = maxOf(desiredWidth, width)
-            val requestHeight = maxOf(desiredHeight, height)
+        private fun loadFileAnimated(request: LoadRequest): Triple<Drawable?, Boolean, String?> {
+            val requestWidth = maxOf(request.desiredWidth, request.targetWidth)
+            val requestHeight = maxOf(request.desiredHeight, request.targetHeight)
             statusRequestedSize.set(requestWidth, requestHeight)
-            val drawable = loadImageFile(imageFile)
+            val drawable = loadImageFile(request.imageFile)
 
             // Apply contrast and brightness
-            val contrast = wallpaperImage?.contrast ?: 1f
-            val brightness = wallpaperImage?.brightness ?: 0f
+            val contrast = request.contrast ?: 1f
+            val brightness = request.brightness ?: 0f
             if (abs(brightness) > 3f || abs(contrast - 1f) > 0.01f) {
                 drawable?.colorFilter = createColorMatrix(brightness, contrast)
             } else {
@@ -948,41 +1083,18 @@ class DarkWallpaperService : WallpaperService() {
             if (drawable is AnimatedImageDrawable) {
                 drawable.start()
             }
-            val key = generateCacheKey(
-                width,
-                height,
-                desiredWidth,
-                desiredHeight,
-                wallpaperImage?.brightness,
-                wallpaperImage?.contrast,
-                wallpaperImage?.blur,
-                imageFile.absolutePath
-            )
 
             val isDesired = true
-            shouldScroll = shouldScrollingBeEnabled(
-                isDesired,
-                wallpaperImage?.scrollingMode
-            )
-            reverseScroll =
-                wallpaperImage?.scrollingMode == ScrollingMode.REVERSE
-
             if (drawable == null) {
-                imageCache.remove(key)
+                imageCache.remove(request.cacheKey)
+                val err = localizedString(R.string.wallpaper_load_failed, request.imageFile.name)
+                return Triple(null, isDesired, err)
             } else {
                 val scaledBitmapOrDrawable = ScaledBitmapOrDrawable(drawable = drawable)
                 scaledBitmapOrDrawable.isDesiredSize = isDesired
-                imageCache[key] = scaledBitmapOrDrawable
+                imageCache[request.cacheKey] = scaledBitmapOrDrawable
+                return Triple(drawable, isDesired, null)
             }
-
-            currentImageFile = imageFile
-
-            if (drawable == null) {
-                errorLoadingFile = "Failed to load $imageFile"
-                errorLoadingFileTime = System.currentTimeMillis()
-                invalid = false
-            }
-            update(BitmapOrDrawable(drawable = drawable), isDesired)
         }
 
 
@@ -1007,6 +1119,18 @@ class DarkWallpaperService : WallpaperService() {
             customBitmapOrDrawable: BitmapOrDrawable? = null,
             mIsDesiredSize: Boolean = false
         ) {
+            if (isDestroyed) {
+                return
+            }
+            if (width <= 0 || height <= 0) {
+                val frame = surfaceHolder?.surfaceFrame
+                if (frame != null && frame.width() > 0 && frame.height() > 0) {
+                    width = frame.width()
+                    height = frame.height()
+                } else {
+                    return
+                }
+            }
             overlayPaint.color = wallpaperImage?.color ?: 0
 
             val imageFile = wallpaperImage?.imageFile
@@ -1016,6 +1140,7 @@ class DarkWallpaperService : WallpaperService() {
             var isDesiredSize = false
             val key: String
             if (imageFile != null) {
+                val currentOrientation = resources.configuration.orientation
                 key = generateCacheKey(
                     width,
                     height,
@@ -1024,7 +1149,8 @@ class DarkWallpaperService : WallpaperService() {
                     wallpaperImage?.brightness,
                     wallpaperImage?.contrast,
                     wallpaperImage?.blur,
-                    imageFile.absolutePath
+                    imageFile.absolutePath,
+                    currentOrientation
                 )
                 if (customBitmapOrDrawable?.isValid() == true) {
                     currentBitmapOrDrawable.set(customBitmapOrDrawable)
@@ -1053,16 +1179,26 @@ class DarkWallpaperService : WallpaperService() {
                             // Try to reload image every 5 seconds. This happens after reboot, if the sd card is not accessible yet
                             errorLoadingFile = null
                         }
-                        if (loadFileThread.get()?.isAlive != true && errorLoadingFile.isNullOrEmpty()) {
+                        if (errorLoadingFile.isNullOrEmpty()) {
                             loadFile(
-                                imageFile,
-                                desiredWidth,
-                                desiredHeight,
-                                wallpaperImage?.animated == true
+                                LoadRequest(
+                                    imageFile = imageFile,
+                                    targetWidth = width,
+                                    targetHeight = height,
+                                    desiredWidth = desiredWidth,
+                                    desiredHeight = desiredHeight,
+                                    orientation = currentOrientation,
+                                    brightness = wallpaperImage?.brightness,
+                                    contrast = wallpaperImage?.contrast,
+                                    blur = wallpaperImage?.blur,
+                                    scrollingMode = wallpaperImage?.scrollingMode,
+                                    loadAnimated = wallpaperImage?.animated == true,
+                                    cacheKey = key
+                                )
                             )
                         }
                     } else {
-                        errorLoadingFile = "\uD83D\uDC81\uD83C\uDFFE\u200D♀ no image file️"
+                        errorLoadingFile = localizedString(R.string.wallpaper_no_image_file)
                     }
                 }
                 shouldScroll =
@@ -1078,13 +1214,23 @@ class DarkWallpaperService : WallpaperService() {
             // Draw on canvas
             var canvas: Canvas? = null
             var status: WallpaperStatus? = null
+            var dimensionsChanged = false
             try {
                 if (surfaceHolder?.surface?.isValid == true) {
                     canvas = surfaceHolder?.lockHardwareCanvas()
                 }
                 if (canvas != null) {
                     statusCanvasSize.set(canvas.width, canvas.height)
-                    status = drawOnCanvas(canvas, currentBitmapOrDrawable, imageFile)
+                    if (canvas.width > 0 && canvas.height > 0 && (canvas.width != width || canvas.height != height)) {
+                        width = canvas.width
+                        height = canvas.height
+                        waitAnimation = null
+                        blendImages = null
+                        invalid = true
+                        dimensionsChanged = true
+                    } else {
+                        status = drawOnCanvas(canvas, currentBitmapOrDrawable, imageFile)
+                    }
                 }
             } catch (e: IllegalArgumentException) {
                 Log.e(TAG, "lockCanvas():", e)
@@ -1102,6 +1248,18 @@ class DarkWallpaperService : WallpaperService() {
                 }
             }
 
+            if (dimensionsChanged) {
+                mainHandler.removeCallbacks(runnableUpdate)
+                mainHandler.post(runnableUpdate)
+                return
+            }
+
+            if (status is WallpaperStatusLoadedImage || status is WallpaperStatusLoadedSolid) {
+                invalid = false
+                lastRenderedCacheKey = key
+                lastRenderedOverlayColor = overlayPaint.color
+            }
+
             // Calculate the wallpaper colors and notify Android system about new colors
             val colorKey = wallpaperColorsKey(key)
             if (status is WallpaperStatusLoaded
@@ -1110,6 +1268,8 @@ class DarkWallpaperService : WallpaperService() {
             ) {
                 if (colorKey in lastWallpaperColorsMap) {
                     wallpaperColors = lastWallpaperColorsMap[colorKey]
+                    lastWallpaperColors = wallpaperColors
+                    calculateWallpaperColorsLastKey = colorKey
                     if (isLockScreen || preferencesGlobal.notifyColorsImmediatelyAfterUnlock) {
                         notifyColorsChanged()
                     } else {
@@ -1123,10 +1283,8 @@ class DarkWallpaperService : WallpaperService() {
                             imageFile,
                             wallpaperImage?.customWallpaperColors
                         )
-                    Handler(Looper.getMainLooper()).apply {
-                        removeCallbacks(runnableComputeWallpaperColors)
-                        postDelayed(runnableComputeWallpaperColors, 200)
-                    }
+                    mainHandler.removeCallbacks(runnableComputeWallpaperColors)
+                    mainHandler.postDelayed(runnableComputeWallpaperColors, 200)
                 }
             }
         }
@@ -1167,10 +1325,8 @@ class DarkWallpaperService : WallpaperService() {
                     ) {
                         blendImages = null
                     }
-                    Handler(Looper.getMainLooper()).apply {
-                        removeCallbacks(runnableUpdate)
-                        postDelayed(runnableUpdate, 50)
-                    }
+                    mainHandler.removeCallbacks(runnableUpdate)
+                    mainHandler.postDelayed(runnableUpdate, 16)
                     return WallpaperStatusLoadedBlending()
                 } else if (bm != null) {
                     return drawOnCanvasBitmap(canvas, bm)
@@ -1203,10 +1359,8 @@ class DarkWallpaperService : WallpaperService() {
                     ) {
                         blendImages = null
                     }
-                    Handler(Looper.getMainLooper()).apply {
-                        removeCallbacks(runnableUpdate)
-                        postDelayed(runnableUpdate, 50)
-                    }
+                    mainHandler.removeCallbacks(runnableUpdate)
+                    mainHandler.postDelayed(runnableUpdate, 16)
                     return WallpaperStatusLoadedBlending()
                 } else {
                     // No animation, just color
@@ -1220,13 +1374,11 @@ class DarkWallpaperService : WallpaperService() {
                 waitAnimation = waitAnimation ?: WaitAnimation(
                     width,
                     height,
-                    getString(R.string.wallpaper_is_loading)
+                    localizedString(R.string.wallpaper_is_loading)
                 )
                 waitAnimation?.draw(canvas, errorLoadingFile)
-                Handler(Looper.getMainLooper()).apply {
-                    removeCallbacks(runnableUpdate)
-                    postDelayed(runnableUpdate, 200)
-                }
+                mainHandler.removeCallbacks(runnableUpdate)
+                mainHandler.postDelayed(runnableUpdate, 200)
                 return WallpaperStatusLoading()
             }
             return WallpaperStatusLoading()
@@ -1236,6 +1388,9 @@ class DarkWallpaperService : WallpaperService() {
             canvas: Canvas,
             bitmap: Bitmap
         ): WallpaperStatus {
+            if (bitmap.isRecycled) {
+                return WallpaperStatusLoading()
+            }
             statusImageSize.set(bitmap.width, bitmap.height)
             statusScaledImageSize.set(0, 0)
             blendImages = null
@@ -1380,9 +1535,10 @@ class DarkWallpaperService : WallpaperService() {
         brightness: Float?,
         contrast: Float?,
         blur: Float?,
-        absolutePath: String
+        absolutePath: String,
+        orientation: Int = resources.configuration.orientation
     ): String {
-        // TODO check why Lawnchair changes desiredWith when scrolling the wallpaper
-        return "${resources.configuration.orientation} $width $height desiredWidth $desiredHeight $brightness $contrast $blur $absolutePath"
+        // Intentionally omit $desiredWidth because Lawnchair mutates desiredWidth while scrolling
+        return "$orientation $width $height desiredWidth $desiredHeight $brightness $contrast $blur $absolutePath"
     }
 }

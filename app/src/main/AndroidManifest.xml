@@ -44,6 +44,11 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
             <data
                 android:host="f-droid.org"
                 android:path="com.github.cvzi.wallpaperexport/"
@@ -54,6 +59,7 @@
     </queries>
 
     <application
+        android:name=".DarkModeWallpaperApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"

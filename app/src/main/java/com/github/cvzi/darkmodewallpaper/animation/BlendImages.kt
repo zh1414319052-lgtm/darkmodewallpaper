@@ -25,24 +25,27 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
+import androidx.core.graphics.withSave
+import androidx.core.graphics.withTranslation
 import com.github.cvzi.darkmodewallpaper.BitmapOrDrawable
 import com.github.cvzi.darkmodewallpaper.scaleDrawableToCanvas
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.withTranslation
-import androidx.core.graphics.withSave
 
 class BlendImages(
     private val blendFromBitmapOrDrawable: BitmapOrDrawable?,
     private val blendFromColor: Int,
     private val blendFromOffsetXPixel: Float,
     private val blendFromOffsetYPixel: Float,
-    blendAlphaStart: Int = 5,
-    private val step: Int = 33
+    private val durationMs: Long = 280L
 ) {
     private var blendToBitmap: Bitmap? = null
     private var blendToDrawable: Drawable? = null
-    private var overlayPaint = Paint()
-    private var blendAlpha: Int = blendAlphaStart
+    private val overlayPaint = Paint()
+    private val toPaint = Paint().apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_OVER)
+        isAntiAlias = false
+    }
+    private var startTimeMs: Long = -1L
 
     fun draw(
         canvas: Canvas,
@@ -54,26 +57,28 @@ class BlendImages(
         width: Int,
         height: Int
     ): Boolean {
-        if (blendToBitmap == null && toBitmapOrDrawable != null) {
+        val now = SystemClock.uptimeMillis()
+        if (startTimeMs < 0L) {
+            startTimeMs = now
+        }
+        val elapsed = (now - startTimeMs).coerceAtLeast(0L)
+        val fraction = if (durationMs <= 0L) 1f else (elapsed.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+        val blendAlpha = (5 + (250f * fraction).toInt()).coerceIn(0, 255)
+
+        if (blendToBitmap == null && blendToDrawable == null && toBitmapOrDrawable != null) {
             if (toBitmapOrDrawable.bitmap != null) {
                 blendToBitmap = toBitmapOrDrawable.bitmap
             } else {
                 blendToDrawable = toBitmapOrDrawable.drawable
             }
         }
-        var blendFromBitmap = blendFromBitmapOrDrawable?.bitmap
+        val blendFromBitmap = blendFromBitmapOrDrawable?.bitmap?.takeUnless { it.isRecycled }
         val blendFromDrawable = blendFromBitmapOrDrawable?.drawable
-        if (blendFromBitmap == null && blendFromDrawable == null) {
-            blendFromBitmap = createBitmap(1, 1)
-        }
 
-        var toBM = blendToBitmap
-        val toDrawable = blendToDrawable
-        if ((toBM == null || blendFromBitmap == toBM) && (toDrawable == null || blendFromDrawable == toDrawable)) {
-            toBM = createBitmap(1, 1)
-        }
+        val toBM = blendToBitmap?.takeUnless { it.isRecycled || it === blendFromBitmap }
+        val toDrawable = blendToDrawable?.takeUnless { it === blendFromDrawable }
 
-        // Old Bitmap
+        // Old content
         if (blendFromBitmap != null) {
             canvas.drawBitmap(
                 blendFromBitmap,
@@ -83,35 +88,28 @@ class BlendImages(
             )
         } else if (blendFromDrawable != null) {
             canvas.withTranslation(blendFromOffsetXPixel, blendFromOffsetYPixel) {
-                // Apply offset/Scrolling
-                // Enlarge small images
                 val (scale, _, _) = scaleDrawableToCanvas(blendFromDrawable, width, height)
                 if (scale != 1f) {
                     scale(scale, scale)
                 }
-                // Draw animation
                 blendFromDrawable.draw(this)
             }
         }
 
-        // Old color
+        // Old color overlay
         overlayPaint.color = blendFromColor
         if (overlayPaint.color != 0) {
             canvas.drawPaint(overlayPaint)
         }
 
-        // New Bitmap
+        // New content
         val ox = if (reverseScroll) {
             -(1f - offsetX)
         } else {
             -offsetX
         }
         if (toBM != null) {
-            val toPaint = Paint().apply {
-                xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_OVER)
-                alpha = blendAlpha
-                isAntiAlias = false
-            }
+            toPaint.alpha = blendAlpha
             canvas.drawBitmap(
                 toBM,
                 ox * (toBM.width - width),
@@ -123,39 +121,31 @@ class BlendImages(
             toDrawable.setTintBlendMode(BlendMode.SRC_OVER)
 
             canvas.withSave {
-                // Apply offset/Scrolling
                 val (scale, imageWidth, imageHeight) = scaleDrawableToCanvas(
                     toDrawable,
                     width,
                     height
                 )
                 translate(ox * (imageWidth - width), -offsetY * (imageHeight - height))
-                // Enlarge small images
                 if (scale != 1f) {
                     scale(scale, scale)
                 }
-                // Draw animation
                 toDrawable.draw(this)
-
             }
         }
-        // New color
+
+        // New color overlay
         overlayPaint.color = newColor
         if (overlayPaint.color != 0) {
-            overlayPaint.alpha = if (blendAlpha < overlayPaint.alpha) {
-                blendAlpha
-            } else {
-                overlayPaint.alpha
-            }
+            val targetAlpha = overlayPaint.alpha
+            overlayPaint.alpha = if (blendAlpha < targetAlpha) blendAlpha else targetAlpha
             canvas.drawPaint(overlayPaint)
         }
-        blendAlpha += step
-        if (blendAlpha > 0xFF) {
-            blendAlpha = 0xFF
+
+        if (fraction >= 1f) {
+            toDrawable?.alpha = 255
             return false
         }
-
         return true
     }
-
 }

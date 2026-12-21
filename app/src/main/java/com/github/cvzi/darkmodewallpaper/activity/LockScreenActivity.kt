@@ -19,8 +19,6 @@
 package com.github.cvzi.darkmodewallpaper.activity
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import com.github.cvzi.darkmodewallpaper.DarkWallpaperService
@@ -55,7 +53,7 @@ open class LockScreenActivity : MainActivity() {
             textViewLockScreenDescription.visibility = View.VISIBLE
             cardViewLockScreenSwitch.visibility = View.VISIBLE
             cardViewDay.layoutParams = (cardViewDay.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                topMargin = 8
+                topMargin = (8 * resources.displayMetrics.density).toInt()
             }
             imageViewLockSymbolDay.visibility = View.VISIBLE
             imageViewLockSymbolNight.visibility = View.VISIBLE
@@ -66,14 +64,6 @@ open class LockScreenActivity : MainActivity() {
             switchSeparateLockScreen.isChecked =
                 preferencesGlobal.separateLockScreen
         }
-    }
-
-    override fun onPause() {
-        super.onPause()
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            binding.layoutRoot.visibility = View.INVISIBLE
-        }, 500)
     }
 
 }

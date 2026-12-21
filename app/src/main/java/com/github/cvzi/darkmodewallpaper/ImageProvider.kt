@@ -151,96 +151,42 @@ class StaticDayAndNightProvider(val context: Context) : ImageProvider() {
         return oldFile
     }
 
+    private fun migrateLegacyFile(oldFile: File, newFile: File) {
+        if (!oldFile.exists() || newFile.exists()) {
+            return
+        }
+        try {
+            oldFile.copyTo(newFile).let { copied ->
+                if (copied.exists() && copied.canRead() && copied.length() > 0L && copied.length() == oldFile.length()) {
+                    Log.v(IMAGEPROVIDERTAG, "Successfully copied $oldFile to $newFile")
+                    oldFile.delete()
+                } else {
+                    Log.e(IMAGEPROVIDERTAG, "Could not copy $oldFile to $newFile")
+                }
+            }
+        } catch (e: IOException) {
+            Log.e(IMAGEPROVIDERTAG, "Error migrating $oldFile to $newFile", e)
+        } catch (e: SecurityException) {
+            Log.e(IMAGEPROVIDERTAG, "Permission error migrating $oldFile to $newFile", e)
+        }
+    }
+
     fun moveFilesToDeviceProtectedStorage() {
         val deviceContext = context.createDeviceProtectedStorageContext()
+        val legacyDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return
         Log.d(IMAGEPROVIDERTAG, "Moving files to device protected storage")
-        val oldHomeDayFile = File(
-            context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
-            dayFileName(isLockScreen = false, preferencesHomeScreen.animatedFileDay)
-        )
-        val newHomeDayFile = File(
-            deviceContext.filesDir,
-            dayFileName(isLockScreen = false, preferencesHomeScreen.animatedFileDay)
-        )
-        if (oldHomeDayFile.exists() && !newHomeDayFile.exists()) {
-            oldHomeDayFile.copyTo(newHomeDayFile).let {
-                if (it.exists() && it.canRead() && it.length() > 0L && it.length() == oldHomeDayFile.length()) {
-                    Log.v(
-                        IMAGEPROVIDERTAG,
-                        "Successfully copied $oldHomeDayFile to $newHomeDayFile"
-                    )
-                    oldHomeDayFile.delete()
-                } else {
-                    Log.e(IMAGEPROVIDERTAG, "Could not copy $oldHomeDayFile to $newHomeDayFile")
-                }
-            }
-        }
 
-        val oldHomeNightFile = File(
-            context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
-            nightFileName(isLockScreen = false, preferencesHomeScreen.animatedFileDay)
-        )
-        val newHomeNightFile = File(
-            deviceContext.filesDir,
-            nightFileName(isLockScreen = false, preferencesHomeScreen.animatedFileDay)
-        )
-        if (oldHomeNightFile.exists() && !newHomeNightFile.exists()) {
-            oldHomeNightFile.copyTo(newHomeNightFile).let {
-                if (it.exists() && it.canRead() && it.length() > 0L && it.length() == oldHomeNightFile.length()) {
-                    Log.v(
-                        IMAGEPROVIDERTAG,
-                        "Successfully copied $oldHomeNightFile to $newHomeNightFile"
-                    )
-                    oldHomeNightFile.delete()
-                } else {
-                    Log.e(IMAGEPROVIDERTAG, "Could not copy $oldHomeNightFile to $newHomeNightFile")
-                }
-            }
-        }
+        val homeDayName = dayFileName(isLockScreen = false, preferencesHomeScreen.animatedFileDay)
+        migrateLegacyFile(File(legacyDir, homeDayName), File(deviceContext.filesDir, homeDayName))
 
-        val oldLockDayFile = File(
-            context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
-            dayFileName(isLockScreen = true, preferencesLockScreen.animatedFileDay)
-        )
-        val newLockDayFile = File(
-            deviceContext.filesDir,
-            dayFileName(isLockScreen = true, preferencesLockScreen.animatedFileDay)
-        )
-        if (oldLockDayFile.exists() && !newLockDayFile.exists()) {
-            oldLockDayFile.copyTo(newLockDayFile).let {
-                if (it.exists() && it.canRead() && it.length() > 0L && it.length() == oldLockDayFile.length()) {
-                    Log.v(
-                        IMAGEPROVIDERTAG,
-                        "Successfully copied $oldLockDayFile to $newLockDayFile"
-                    )
-                    oldLockDayFile.delete()
-                } else {
-                    Log.e(IMAGEPROVIDERTAG, "Could not copy $oldLockDayFile to $newLockDayFile")
-                }
-            }
-        }
+        val homeNightName = nightFileName(isLockScreen = false, preferencesHomeScreen.animatedFileNight)
+        migrateLegacyFile(File(legacyDir, homeNightName), File(deviceContext.filesDir, homeNightName))
 
-        val oldLockNightFile = File(
-            context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
-            nightFileName(isLockScreen = true, preferencesLockScreen.animatedFileDay)
-        )
-        val newLockNightFile = File(
-            deviceContext.filesDir,
-            nightFileName(isLockScreen = true, preferencesLockScreen.animatedFileDay)
-        )
-        if (oldLockNightFile.exists() && !newLockNightFile.exists()) {
-            oldLockNightFile.copyTo(newLockNightFile).let {
-                if (it.exists() && it.canRead() && it.length() > 0L && it.length() == oldLockNightFile.length()) {
-                    Log.v(
-                        IMAGEPROVIDERTAG,
-                        "Successfully copied $oldLockNightFile to $newLockNightFile"
-                    )
-                    oldLockNightFile.delete()
-                } else {
-                    Log.e(IMAGEPROVIDERTAG, "Could not copy $oldLockNightFile to $newLockNightFile")
-                }
-            }
-        }
+        val lockDayName = dayFileName(isLockScreen = true, preferencesLockScreen.animatedFileDay)
+        migrateLegacyFile(File(legacyDir, lockDayName), File(deviceContext.filesDir, lockDayName))
+
+        val lockNightName = nightFileName(isLockScreen = true, preferencesLockScreen.animatedFileNight)
+        migrateLegacyFile(File(legacyDir, lockNightName), File(deviceContext.filesDir, lockNightName))
     }
 
 

@@ -28,16 +28,18 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.util.Log
 import android.view.View
+import com.github.cvzi.darkmodewallpaper.R
 import com.github.cvzi.darkmodewallpaper.blur
 import com.github.cvzi.darkmodewallpaper.loadImageFile
 import com.github.cvzi.darkmodewallpaper.scaleBitmap
-import kotlinx.coroutines.runInterruptible
 import java.io.File
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
-
+import kotlin.math.abs
 
 class PreviewView @JvmOverloads constructor(
     context: Context,
@@ -48,6 +50,9 @@ class PreviewView @JvmOverloads constructor(
         private const val TAG = "PreviewView.kt"
         private val lock = ReentrantLock(false)
         private val bitmaps: ConcurrentHashMap<String, WeakReference<Bitmap>?> = ConcurrentHashMap()
+        private val blurExecutor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "PreviewView.blur").apply { isDaemon = true }
+        }
     }
 
     private val overlayPaint = Paint()
@@ -61,6 +66,12 @@ class PreviewView @JvmOverloads constructor(
     )
     private val clippingPaint = Paint()
     private var bitmap: Bitmap? = null
+    private var cachedBlurBitmap: Bitmap? = null
+    private var cachedBlurSource: Bitmap? = null
+    private var cachedBlurRadius: Float = -1f
+    private val blurGeneration = AtomicInteger(0)
+    @Volatile
+    private var loadingKey: String? = null
     private var w = 0
     private var h = 0
     private var errorLoadingFile: String? = null
@@ -75,7 +86,6 @@ class PreviewView @JvmOverloads constructor(
         textPaint.color = Color.BLACK
         clippingPaint.color = 0x88777777.toInt()
         clippingPaint.strokeWidth = 3f
-        clippingPaint.maskFilter
         clippingPaint.blendMode = BlendMode.PLUS
     }
 
@@ -101,8 +111,16 @@ class PreviewView @JvmOverloads constructor(
 
     var blur = 0f
         set(value) {
+            val changed = abs(field - value) > 0.05f
             field = value
-            invalidate()
+            if (value <= 1.0f) {
+                blurGeneration.incrementAndGet()
+                clearCachedBlur()
+                invalidate()
+            } else if (changed) {
+                scheduleAsyncBlur()
+                invalidate()
+            }
         }
 
     var file: File? = null
@@ -115,10 +133,64 @@ class PreviewView @JvmOverloads constructor(
                 }
                 bitmap = null
             }
+            blurGeneration.incrementAndGet()
+            clearCachedBlur()
+            loadingKey = null
             field = value
             errorLoadingFile = null
             loadFile()
         }
+
+    private fun clearCachedBlur() {
+        val old = cachedBlurBitmap
+        cachedBlurBitmap = null
+        cachedBlurSource = null
+        cachedBlurRadius = -1f
+        if (old != null && old !== bitmap && !old.isRecycled) {
+            old.recycle()
+        }
+    }
+
+    private fun scheduleAsyncBlur() {
+        val src = bitmap?.takeUnless { it.isRecycled } ?: return
+        val radius = blur
+        if (radius <= 1.0f) {
+            clearCachedBlur()
+            return
+        }
+        if (cachedBlurSource === src && cachedBlurBitmap?.isRecycled == false && abs(cachedBlurRadius - radius) <= 0.1f) {
+            return
+        }
+        val gen = blurGeneration.incrementAndGet()
+        blurExecutor.execute {
+            if (gen != blurGeneration.get() || src.isRecycled) {
+                return@execute
+            }
+            val blurred = try {
+                blur(src, radius)
+            } catch (e: RuntimeException) {
+                Log.e(TAG, "Async blur failed", e)
+                null
+            } ?: return@execute
+
+            post {
+                if (gen != blurGeneration.get() || bitmap !== src || blur <= 1.0f || !isAttachedToWindow) {
+                    if (blurred !== src && !blurred.isRecycled) {
+                        blurred.recycle()
+                    }
+                    return@post
+                }
+                val prev = cachedBlurBitmap
+                cachedBlurBitmap = blurred
+                cachedBlurSource = src
+                cachedBlurRadius = radius
+                if (prev != null && prev !== blurred && prev !== bitmap && !prev.isRecycled) {
+                    prev.recycle()
+                }
+                invalidate()
+            }
+        }
+    }
 
     private fun updateColorMatrix() {
         /*  r  g  b  a  _
@@ -126,7 +198,6 @@ class PreviewView @JvmOverloads constructor(
             0, c, 0, 0, b,
             0, 0, c, 0, b,
             0, 0, 0, 1, 0
-
          */
         val b = (brightness - contrast) / 2f
         colorMatrixArray[0] = contrast
@@ -139,67 +210,99 @@ class PreviewView @JvmOverloads constructor(
     }
 
     private fun loadFile() {
-        if (w <= 0 || h <= 0) {
+        val targetW = w
+        val targetH = h
+        if (targetW <= 0 || targetH <= 0) {
             return
         }
+        val fileToLoad = file
+        if (fileToLoad == null) {
+            errorLoadingFile = null
+            loadingKey = null
+            post { invalidate() }
+            return
+        }
+        val key = "$targetW $targetH ${fileToLoad.absolutePath}"
+        if (loadingKey == key) {
+            return
+        }
+        loadingKey = key
+        val targetScaledW = scaledScreenWidth ?: targetW
+        val targetScaledH = scaledScreenHeight ?: targetH
+
         object : Thread("PreviewView.loadFile") {
             override fun run() {
                 lock.withLock {
-                    val fileToLoad = file
-                    if (fileToLoad == null) {
-                        errorLoadingFile = null
-                        invalidate()
+                    if (file != fileToLoad || w != targetW || h != targetH) {
+                        if (loadingKey == key) loadingKey = null
                         return
                     }
-                    val key = "$w $h ${fileToLoad.absolutePath}"
-                    bitmap = bitmaps.getOrDefault(key, null)?.get()
-                    if (bitmap != null) {
-                        invalidate()
+                    val cached = bitmaps[key]?.get()?.takeUnless { it.isRecycled }
+                    if (cached != null) {
+                        post {
+                            if (file == fileToLoad && w == targetW && h == targetH) {
+                                bitmap = cached
+                                loadingKey = null
+                                if (blur > 1.0f) scheduleAsyncBlur()
+                                invalidate()
+                            }
+                        }
                         return
                     }
 
-                    bitmap = if (fileToLoad.exists() && fileToLoad.canRead() && w > 0 && h > 0) {
-                        Log.d(TAG, "Loading bitmap from $file")
-                        val original = loadImageFile(fileToLoad, w, h)
+                    var loaded: Bitmap? = null
+                    var err: String? = null
+                    var nextShouldScroll = shouldScroll
+
+                    if (fileToLoad.exists() && fileToLoad.canRead()) {
+                        Log.d(TAG, "Loading bitmap from $fileToLoad")
+                        val original = loadImageFile(fileToLoad, targetW, targetH)
                         if (original != null) {
                             val (bm, isDesired) = scaleBitmap(
                                 original,
-                                scaledScreenWidth ?: width,
-                                scaledScreenHeight ?: height,
-                                width,
-                                height
+                                targetScaledW,
+                                targetScaledH,
+                                targetW,
+                                targetH
                             )
-                            shouldScroll = isDesired
-                            bm
+                            if (bm !== original) {
+                                original.recycle()
+                            }
+                            nextShouldScroll = isDesired
+                            loaded = bm
                         } else {
-                            errorLoadingFile = "Failed to load file"
-                            Log.e(TAG, "Failed to load file $file")
-                            null
+                            err = context.getString(R.string.preview_failed_to_load)
+                            Log.e(TAG, "Failed to load file $fileToLoad")
                         }
-                    } else if (w > 0 && h > 0) {
-                        if (fileToLoad.exists()) {
-                            errorLoadingFile = "Failed to read file"
-                            Log.e(TAG, "Failed to read file $file")
-                        } else {
-                            errorLoadingFile = "No image set"
-                        }
-                        null
                     } else {
-                        null
+                        err = if (fileToLoad.exists()) {
+                            Log.e(TAG, "Failed to read file $fileToLoad")
+                            context.getString(R.string.preview_failed_to_read)
+                        } else {
+                            context.getString(R.string.preview_no_image_set)
+                        }
                     }
 
-                    if (bitmap != null) {
-                        bitmaps[key] = WeakReference(bitmap)
+                    if (loaded != null) {
+                        bitmaps[key] = WeakReference(loaded)
                     }
 
                     post {
-                        invalidate()
+                        if (loadingKey == key) loadingKey = null
+                        if (file == fileToLoad && w == targetW && h == targetH) {
+                            shouldScroll = nextShouldScroll
+                            errorLoadingFile = err
+                            bitmap = loaded
+                            clearCachedBlur()
+                            if (loaded != null && blur > 1.0f) {
+                                scheduleAsyncBlur()
+                            }
+                            invalidate()
+                        }
                     }
                 }
             }
-        }.apply {
-            start()
-        }
+        }.start()
     }
 
     override fun onSizeChanged(width: Int, height: Int, oldw: Int, oldh: Int) {
@@ -207,6 +310,15 @@ class PreviewView @JvmOverloads constructor(
         w = width
         h = height
         bitmap = null
+        loadingKey = null
+        blurGeneration.incrementAndGet()
+        clearCachedBlur()
+    }
+
+    override fun onDetachedFromWindow() {
+        blurGeneration.incrementAndGet()
+        clearCachedBlur()
+        super.onDetachedFromWindow()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -219,7 +331,7 @@ class PreviewView @JvmOverloads constructor(
             h = height
             loadFile()
             canvas.drawText(
-                "Loading",
+                context.getString(R.string.preview_loading),
                 5f,
                 height / 2f,
                 textPaint.apply {
@@ -227,7 +339,7 @@ class PreviewView @JvmOverloads constructor(
                 })
         } else if (errorLoadingFile != null) {
             canvas.drawText(
-                errorLoadingFile ?: "error",
+                errorLoadingFile ?: context.getString(R.string.preview_error),
                 5f,
                 height / 2f,
                 textPaint.apply {
@@ -235,20 +347,27 @@ class PreviewView @JvmOverloads constructor(
                 })
         }
 
-        bitmap?.let {
-            val bm = if (blur > 1.0f) {
-                blur(it, blur)
+        val currentBitmap = bitmap?.takeUnless { it.isRecycled }
+        if (currentBitmap != null) {
+            val drawBm = if (blur > 1.0f) {
+                val blurred = cachedBlurBitmap
+                if (cachedBlurSource === currentBitmap && blurred != null && !blurred.isRecycled) {
+                    blurred
+                } else {
+                    scheduleAsyncBlur()
+                    currentBitmap
+                }
             } else {
-                it
+                currentBitmap
             }
             canvas.drawBitmap(
-                bm,
-                -0.5f * (it.width - width),
-                -0.5f * (it.height - height),
+                drawBm,
+                -0.5f * (drawBm.width - width),
+                -0.5f * (drawBm.height - height),
                 bitmapPaint
             )
         }
-        if (bitmap == null && file == null) {
+        if (currentBitmap == null && file == null) {
             overlayPaint.color = overlayPaint.color or 0xFF000000.toInt()
         }
         canvas.drawPaint(overlayPaint)
@@ -275,5 +394,4 @@ class PreviewView @JvmOverloads constructor(
             }
         }
     }
-
 }

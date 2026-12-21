@@ -27,25 +27,28 @@
     tools:context=".activity.MainActivity">
 
     <ScrollView
+        android:id="@+id/scrollViewMain"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardViewLockScreenSwitch"
                 style="@style/CardViewPrimary"
-                android:layout_marginTop="35dp"
+                android:layout_marginTop="8dp"
                 android:visibility="gone">
 
                 <TableLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:paddingTop="20dp"
-                    android:paddingBottom="10dp">
+                    android:padding="12dp">
 
                     <TableRow
                         android:layout_width="match_parent"
@@ -92,7 +95,7 @@
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardViewDay"
-                android:layout_marginTop="30dp"
+                android:layout_marginTop="8dp"
                 style="@style/CardViewPrimary">
 
                 <LinearLayout
@@ -131,8 +134,8 @@
 
                         <ImageButton
                             android:id="@+id/imageButtonColorDay"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
                             android:layout_gravity="end"
                             android:adjustViewBounds="true"
                             android:background="@android:color/black"
@@ -302,8 +305,8 @@
 
                         <ImageButton
                             android:id="@+id/imageButtonColorNight"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
                             android:layout_gravity="end"
                             android:adjustViewBounds="true"
                             android:background="@android:color/black"
@@ -471,7 +474,7 @@
 
                         <TextView
                             android:id="@+id/textViewLockScreenDescription"
-                            android:layout_width="300sp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/text_lock_screen_explanation"
                             android:visibility="gone" />
@@ -645,7 +648,8 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Debug information"
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/debug_information"
                             android:textStyle="bold" />
 
                         <TableLayout
@@ -657,6 +661,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:paddingEnd="8dp"
                                     android:text="@string/status_screen_size" />
 
                                 <TextView
@@ -672,6 +677,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:paddingEnd="8dp"
                                     android:text="@string/status_requested_image_size" />
 
                                 <TextView
@@ -687,14 +693,15 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Render area:" />
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/debug_render_area" />
 
                                 <TextView
                                     android:id="@+id/textStatusCanvasDimensions"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="monospace"
-                                    android:text="undefined" />
+                                    android:text="@string/debug_undefined" />
                             </TableRow>
 
                             <TableRow>
@@ -702,14 +709,15 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Image size:" />
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/debug_image_size" />
 
                                 <TextView
                                     android:id="@+id/textStatusImageSize"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="monospace"
-                                    android:text="undefined" />
+                                    android:text="@string/debug_undefined" />
                             </TableRow>
 
                             <TableRow>
@@ -717,14 +725,15 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Requested size:" />
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/debug_requested_size" />
 
                                 <TextView
                                     android:id="@+id/textStatusRequestedSize"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="monospace"
-                                    android:text="undefined" />
+                                    android:text="@string/debug_undefined" />
                             </TableRow>
 
                             <TableRow>
@@ -732,14 +741,15 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Scrolling status:" />
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/debug_scrolling_status" />
 
                                 <TextView
                                     android:id="@+id/textStatusScrolling"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="monospace"
-                                    android:text="undefined" />
+                                    android:text="@string/debug_undefined" />
                             </TableRow>
 
                             <TableRow>
@@ -747,14 +757,15 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Zoom status:" />
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/debug_zoom_status" />
 
                                 <TextView
                                     android:id="@+id/textStatusZoom"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="monospace"
-                                    android:text="undefined" />
+                                    android:text="@string/debug_undefined" />
                             </TableRow>
 
                             <TableRow>
@@ -762,7 +773,8 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Wallpaper colors for launcher:" />
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/debug_wallpaper_colors" />
 
 
                                 <LinearLayout
@@ -775,7 +787,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:fontFamily="monospace"
-                                        android:text="undefined" />
+                                        android:text="@string/debug_undefined" />
 
                                     <LinearLayout
                                         android:layout_width="wrap_content"
@@ -809,14 +821,14 @@
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView
-                android:layout_marginBottom="50dp"
+                android:layout_marginBottom="16dp"
                 style="@style/CardViewPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="10dp">
+                    android:padding="12dp">
 
                     <Button
                         android:id="@+id/buttonAbout"
@@ -828,9 +840,9 @@
                         android:id="@+id/textViewDonate"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:fontFamily="monospace"
-                        android:text="&#x1f49c; Donate &amp; Support: https://cvzi.github.io/.github/"
-                        tools:ignore="HardcodedText" />
+                        android:text="@string/donate_html" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

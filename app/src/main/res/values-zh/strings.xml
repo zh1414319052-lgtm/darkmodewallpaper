@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+    This file is part of DarkModeLiveWallpaper (github.com/cvzi/darkmodewallpaper).
+-->
+<resources>
+    <string name="app_name">深色模式动态壁纸</string>
+
+    <string name="use_as_day_home">日间主屏幕壁纸</string>
+    <string name="use_as_night_home">夜间主屏幕壁纸</string>
+    <string name="use_as_day_lock">日间锁屏壁纸</string>
+    <string name="use_as_night_lock">夜间锁屏壁纸</string>
+
+    <string name="wallpaper_label">深色模式动态壁纸</string>
+    <string name="wallpaper_description">随系统浅色/深色主题自动切换或调暗壁纸</string>
+    <string name="wallpaper_is_loading">正在加载…</string>
+    <string name="wallpaper_no_image_file">尚未设置壁纸图片</string>
+    <string name="wallpaper_load_failed">加载失败：%1$s</string>
+
+    <string name="color_chooser_day">选择日间叠加颜色</string>
+    <string name="color_chooser_night">选择夜间叠加颜色</string>
+
+    <string name="status_darkmode">当前模式：</string>
+    <string name="status_darkmode_day">日间 / 浅色主题</string>
+    <string name="status_darkmode_night">夜间 / 深色主题</string>
+
+    <string name="status_requested_image_size">推荐图片尺寸：</string>
+    <string name="status_screen_size">屏幕尺寸：</string>
+
+    <string name="debug_information">调试信息</string>
+    <string name="debug_render_area">渲染区域：</string>
+    <string name="debug_image_size">图片尺寸：</string>
+    <string name="debug_requested_size">请求尺寸：</string>
+    <string name="debug_scrolling_status">滚动状态：</string>
+    <string name="debug_zoom_status">缩放状态：</string>
+    <string name="debug_wallpaper_colors">桌面壁纸取色：</string>
+    <string name="debug_undefined">未获取</string>
+    <string name="debug_not_requested_yet">尚未请求</string>
+    <string name="debug_scaled_to">%1$s（已缩放至 %2$s）</string>
+    <string name="debug_yes">是</string>
+    <string name="debug_no">否</string>
+    <string name="debug_dark_text_supported">%1$s支持深色文字：%2$s</string>
+    <string name="debug_dark_theme_supported">%1$s支持深色主题：%2$s</string>
+
+    <!-- 例如：选择图片（日间 / 主屏幕） -->
+    <string name="wallpaper_file_chooser_title">选择图片（%1$s / %2$s）</string>
+    <string name="wallpaper_file_chooser_day_time">日间</string>
+    <string name="wallpaper_file_chooser_night_time">夜间</string>
+    <string name="wallpaper_file_chooser_home_screen">主屏幕</string>
+    <string name="wallpaper_file_chooser_lock_screen">锁屏</string>
+
+    <string name="wallpaper_import_dialog_title">导入当前壁纸</string>
+    <string name="wallpaper_import_android13_warning">（Android 13 及以上系统限制应用读取当前壁纸权限，该功能可能无法使用。）\n\n</string>
+    <string name="wallpaper_import_dialog_message">是否导入设备当前使用的壁纸？
+\n\n（可能不支持动态壁纸。）
+\n\n下一步将请求存储权限，导入完成后可随时安全撤销该权限。</string>
+    <!-- 例如：已导入壁纸 /sdcard/Pictures/day.png -->
+    <string name="wallpaper_import_success">已导入壁纸\n%1$s</string>
+    <string name="wallpaper_import_failed">无法获取当前壁纸图片</string>
+    <string name="wallpaper_import_permission_missing">导入当前壁纸需要存储权限。</string>
+    <string name="wallpaper_import_denied">读取当前壁纸的权限已被拒绝。若未弹出权限弹窗，可能是 Android 13+ 系统自动拒绝了该权限。\n\n您仍可通过配套工具先导出当前壁纸，再在本应用中导入图片。\n\n是否前往查看配套工具？\n\nhttps://f-droid.org/packages/com.github.cvzi.wallpaperexport/</string>
+
+    <string name="image_file_import_error">无法导入图片</string>
+    <string name="image_file_import_loading_title">正在导入图片</string>
+    <!-- 例如：图片已保存至 /sdcard/Pictures/day.png -->
+    <string name="image_file_import_success">图片已保存至 %1$s</string>
+    <!-- 例如：正在优化 /sdcard/.../day.png（来源：...） -->
+    <string name="image_file_import_loading_message">正在优化 %2$s\n（来源：%1$s）</string>
+
+    <string name="button_import_wallpaper">导入当前壁纸</string>
+    <string name="button_more_settings">高级设置</string>
+    <string name="button_apply_wallpaper">设为壁纸</string>
+    <string name="apply_wallpaper_unavailable">请在系统设置中手动将本应用设为动态壁纸</string>
+    <string name="button_lock_screen_settings">锁屏设置</string>
+    <string name="switch_only_use_color">仅使用纯色</string>
+    <string name="switch_use_color_overlay">颜色叠加</string>
+    <string name="color">颜色</string>
+    <string name="button_select_image">选择图片</string>
+    <string name="heading_day_time_settings">日间</string>
+    <string name="heading_night_time_settings">夜间</string>
+    <string name="dialog_advanced_title">操作</string>
+    <string name="dialog_button_preview">预览壁纸</string>
+    <string name="dialog_button_advanced">亮度、对比度与模糊</string>
+    <string name="dialog_button_select_image">更换图片</string>
+    <string name="dialog_button_delete_image">删除图片</string>
+    <string name="switch_separate_lock_screen_settings">独立锁屏壁纸设置</string>
+    <string name="switch_separate_lock_screen_settings_description">开启后可为锁屏单独配置壁纸与颜色</string>
+    <string name="switch_animate_from_lock_screen">解锁后平滑过渡至主屏幕壁纸</string>
+    <string name="switch_animate_from_lock_screen_description">开启后，解锁手机时从锁屏壁纸平滑渐变至主屏幕壁纸</string>
+    <string name="lock_symbol_description">锁屏图标</string>
+    <string name="sun_symbol_description">太阳 / 日间</string>
+    <string name="moon_symbol_description">月亮 / 夜间</string>
+    <string name="button_select_color_description">选择颜色</string>
+    <string name="switch_reuse_day_image_for_night">复用日间图片</string>
+    <string name="switch_reuse_day_image_for_night_description">关闭以使用独立夜间壁纸，开启则复用日间壁纸并调暗</string>
+    <string name="text_lock_screen_explanation">开启上方开关后，您可以为锁屏单独设置不同的壁纸图片和叠加颜色。
+\n受部分手机厂商系统限制，某些机型会强制接管锁屏壁纸，可能无法在锁屏显示动态壁纸。
+\n\n应用动态壁纸时，请务必选择“主屏幕和锁定屏幕”。
+\n\n锁屏图片建议与屏幕分辨率一致；若图片大于屏幕，系统会自动缩放并居中显示。\n</string>
+
+    <string name="about">关于</string>
+    <string name="about_haoke_edition">基于 DarkModeLiveWallpaper（cvzi）开源项目的社区体验优化版</string>
+    <string name="about_haoke_tools">浩科工具站</string>
+    <string name="about_open_browser_failed">未找到可用的浏览器应用，无法打开链接。</string>
+    <string name="about_open_source_licenses">开源许可证</string>
+    <string name="about_version"><![CDATA[版本：<a href="https://github.com/cvzi/darkmodewallpaper/blob/main/CHANGELOG.md">%1$s (%2$d)</a> %3$s]]></string>
+    <string name="about_button_check_for_updates">检查上游更新</string>
+    <string name="about_issues"><![CDATA[遇到问题或有改进建议？<br>欢迎前往上游仓库反馈：<a href="https://github.com/cvzi/darkmodewallpaper/issues">github.com/cvzi/darkmodewallpaper/issues</a>]]></string>
+    <string name="about_translate"><![CDATA[想为上游项目贡献更多语言翻译？<br>欢迎访问 <a href="https://crowdin.com/project/darkmodewallpaper">crowdin.com/project/darkmodewallpaper</a> 或 <a href="mailto:cuzi-android@openmail.cc?subject=Translate%%20DarkModeLiveWallpaper%%20app">发送邮件联系原作者</a>。]]></string>
+    <string name="donate_html"><![CDATA[&#x1f49c; <a href="https://cvzi.github.io/.github/">支持与捐赠原作者</a>]]></string>
+
+    <string name="start_time">开始时间：</string>
+    <string name="end_time">结束时间：</string>
+    <string name="night_mode_trigger">夜间切换方式：</string>
+    <string name="night_mode_trigger_follow_system">跟随系统</string>
+    <string name="night_mode_trigger_time_range">定时切换</string>
+    <string name="zoom_effect">缩放动画：</string>
+    <string name="zoom_effect_description">在 Android 11 及以上系统中，下拉通知栏或进入多任务视图时，壁纸会呈现轻微缩放动效。</string>
+    <string name="seek_bar_brightness">亮度：</string>
+    <string name="seek_bar_contrast">对比度：</string>
+    <string name="seek_bar_blur">模糊：</string>
+    <string name="button_reset_advanced_description">重置亮度、对比度与模糊</string>
+    <string name="scrolling_mode">壁纸滚动：</string>
+    <string name="scrolling_mode_value_automatic">自动</string>
+    <string name="scrolling_mode_value_on">开启</string>
+    <string name="scrolling_mode_value_off">关闭</string>
+    <string name="scrolling_mode_value_inverse">反向</string>
+
+    <string name="preview_loading">加载中…</string>
+    <string name="preview_failed_to_load">图片加载失败</string>
+    <string name="preview_failed_to_read">无法读取图片</string>
+    <string name="preview_no_image_set">未设置图片</string>
+    <string name="preview_error">加载出错</string>
+
+    <string name="setting_inform_new_wallpaper_colors_heading">解锁后立即向系统同步新壁纸取色</string>
+    <string name="setting_inform_new_wallpaper_colors_toggle_wait">稍后同步</string>
+    <string name="setting_inform_new_wallpaper_colors_toggle_immediately">立即同步</string>
+    <string name="setting_inform_new_wallpaper_colors_description"><![CDATA[解锁手机并从锁屏壁纸切换到主屏幕壁纸时，应用会向 Android 系统上报新的壁纸取色，系统据此调整桌面文字与配色。
+部分壁纸颜色切换可能导致短暂闪烁。
+默认在解锁后立即同步；若遇到闪烁，可切换为“稍后同步”，待下次打开应用时再更新取色。]]></string>
+    <string name="blur_unavailable_in_animations">动态图片（GIF / WebP）暂不支持模糊效果</string>
+    <string name="setting_inform_wallpaper_colors_heading">向系统同步锁屏壁纸取色</string>
+    <string name="setting_inform_wallpaper_colors_description">若解锁时仍然出现闪烁，可尝试关闭向系统上报锁屏壁纸取色。</string>
+    <string name="setting_clear_memory_heading">内存紧张时自动释放壁纸缓存</string>
+    <string name="setting_clear_memory_description">当设备内存不足时，系统会请求应用释放内存。开启后，应用会自动清理内存中的壁纸图片缓存。</string>
+    <string name="setting_manual_colors_heading">自定义上报给系统与桌面的壁纸取色</string>
+    <string name="setting_manual_colors_description">系统桌面可能会根据以下颜色调整图标文字、应用抽屉背景及 Material You 主题色。\n默认从壁纸图片自动提取；开启开关后可自定义最多 3 种颜色与文字/主题提示：</string>
+    <string name="setting_button_insert_current_values">读取当前壁纸取色</string>
+    <string name="setting_button_apply">应用并通知系统</string>
+    <string name="setting_button_reset_colors">重置全部自定义取色</string>
+    <string name="setting_colors_home_day">主屏 / 日间</string>
+    <string name="setting_colors_home_night">主屏 / 夜间</string>
+    <string name="setting_colors_lock_day">锁屏 / 日间</string>
+    <string name="setting_colors_lock_night">锁屏 / 夜间</string>
+    <string name="setting_color_primary">主色</string>
+    <string name="setting_color_secondary">次色</string>
+    <string name="setting_color_tertiary">第三色</string>
+    <string name="setting_color_chooser_title">%1$s · %2$s</string>
+    <string name="setting_hint_light_text">浅色\n文字</string>
+    <string name="setting_hint_dark_text">深色\n文字</string>
+    <string name="setting_hint_light_theme">浅色\n主题</string>
+    <string name="setting_hint_dark_theme">深色\n主题</string>
+    <string name="setting_android31_hints_explanation">深色文字（DARK_TEXT）\n提示系统当前壁纸较亮，适合显示深色桌面文字（如黑色图标标题）。\n\n深色主题（DARK_THEME）\n提示系统当前壁纸适合搭配深色主题样式（如深色应用抽屉背景）。</string>
+    <string name="setting_android_reference_html"><![CDATA[更多说明请参阅 <a href="https://developer.android.com/reference/android/app/WallpaperColors">Android WallpaperColors 官方文档</a>。]]></string>
+    <string name="setting_retrieve_colors_failed">无法获取当前壁纸取色</string>
+    <string name="setting_import_colors_dialog_title">将当前取色应用到哪些预设？</string>
+    <string name="setting_lux_heading">环境光线变暗时自动切换夜间壁纸</string>
+    <string name="setting_lux_description">设置从日间切换为夜间壁纸的环境光阈值（lux）。数值越大，在相对较亮的环境下就会提前切换为夜间壁纸。</string>
+    <string name="setting_lux_current_value">当前环境光传感器读数：</string>
+
+</resources>
