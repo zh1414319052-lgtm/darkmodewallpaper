@@ -169,4 +169,132 @@ If you notice flickering, set this option to \"Wait\" so colors are sent once yo
     <string name="setting_lux_description">Choose the ambient light threshold (lux) for switching from daytime to nighttime wallpaper. Higher values trigger nighttime wallpaper in brighter environments.</string>
     <string name="setting_lux_current_value">Current ambient light sensor value:</string>
 
+    <!-- Visual presets, saturation, warmth & interactive framing -->
+    <string name="preset_soft_dim">Soft Dim</string>
+    <string name="preset_deep_night">Deep Night</string>
+    <string name="preset_frosted_glass">Frosted Glass</string>
+    <string name="preset_amoled_dark">AMOLED Dark</string>
+    <string name="seek_bar_saturation">Saturation</string>
+    <string name="seek_bar_warmth">Warmth</string>
+    <string name="framing_drag_pinch_hint">Drag to pan and pinch with two fingers to zoom framing</string>
+
+    <!-- Trigger modes & manual override -->
+    <string name="night_mode_trigger_solar">Local sunrise &amp; sunset (offline)</string>
+    <string name="night_mode_trigger_four_slot">4-period dynamic sky (Dawn/Day/Sunset/Night)</string>
+    <string name="manual_override_label">Manual override:</string>
+    <string name="override_auto">Auto</string>
+    <string name="override_force_day">Force Day</string>
+    <string name="override_force_night">Force Night</string>
+
+    <!-- Quick Settings tiles -->
+    <string name="qs_tile_label">Wallpaper Mode</string>
+    <string name="qs_tile_next_label">Next Wallpaper</string>
+    <string name="qs_tile_next_ready">Tap to switch</string>
+    <string name="qs_tile_next_empty">Add slideshow images first</string>
+
+    <!-- Offline solar calculator & preset cities -->
+    <string name="solar_city_label">Location (offline solar calculation, no GPS):</string>
+    <string name="solar_lat_hint">Latitude</string>
+    <string name="solar_lon_hint">Longitude</string>
+    <string name="solar_times_summary">Today: Sunrise %1$s · Sunset %2$s</string>
+    <string name="solar_coords_saved">Coordinates saved</string>
+    <string name="solar_coords_invalid">Enter valid latitude (-89.9..89.9) and longitude (-180..180)</string>
+    <string name="city_beijing">Beijing</string>
+    <string name="city_shanghai">Shanghai</string>
+    <string name="city_guangzhou">Guangzhou</string>
+    <string name="city_shenzhen">Shenzhen</string>
+    <string name="city_chengdu">Chengdu</string>
+    <string name="city_hangzhou">Hangzhou</string>
+    <string name="city_wuhan">Wuhan</string>
+    <string name="city_xian">Xi\'an</string>
+    <string name="city_hongkong">Hong Kong</string>
+    <string name="city_taipei">Taipei</string>
+    <string name="city_tokyo">Tokyo</string>
+    <string name="city_singapore">Singapore</string>
+    <string name="city_london">London</string>
+    <string name="city_berlin">Berlin</string>
+    <string name="city_newyork">New York</string>
+    <string name="city_sanfrancisco">San Francisco</string>
+    <string name="city_sydney">Sydney</string>
+    <string name="city_custom">Custom coordinates</string>
+
+    <!-- 4-period dynamic sky -->
+    <string name="slot_dawn">Dawn</string>
+    <string name="slot_sunset">Sunset</string>
+    <string name="four_slot_use_solar">Calculate Dawn/Sunset automatically from solar times</string>
+    <string name="four_slot_extra_hint">Optional: pick dedicated Dawn and Sunset images. If left empty, automatic warm sunrise/sunset lighting is applied to the daytime wallpaper.</string>
+    <string name="button_select_dawn_image">Dawn image</string>
+    <string name="button_select_sunset_image">Sunset image</string>
+    <string name="slot_image_custom_set">Custom image set</string>
+    <string name="slot_image_auto_fallback">Auto atmospheric grade (uses daytime image)</string>
+
+    <!-- Multi-image slideshow -->
+    <string name="slideshow_heading">Multi-image slideshow &amp; rotate on unlock</string>
+    <string name="slideshow_interval_label">Rotate frequency:</string>
+    <string name="slideshow_interval_unlock">Every unlock</string>
+    <string name="slideshow_interval_15m">Every 15 minutes</string>
+    <string name="slideshow_interval_1h">Every 1 hour</string>
+    <string name="slideshow_interval_6h">Every 6 hours</string>
+    <string name="slideshow_interval_24h">Every 24 hours</string>
+    <string name="slideshow_random_order">Random shuffle order</string>
+    <string name="slideshow_day_count">Daytime playlist: %d image(s)</string>
+    <string name="slideshow_night_count">Nighttime playlist: %d image(s)</string>
+    <string name="slideshow_add_images">Add images</string>
+    <string name="slideshow_import_folder">Import folder</string>
+    <string name="slideshow_clear">Clear</string>
+    <string name="slideshow_next_now">Switch to next wallpaper now</string>
+    <string name="slideshow_imported_count">Imported %d image(s) into slideshow</string>
+    <string name="slideshow_import_empty">No valid images found to import</string>
+    <string name="slideshow_next_empty">No slideshow images available yet</string>
+
+    <!-- Unlock animation, pinned lock memory & power save -->
+    <string name="unlock_anim_style_label">Unlock animation:</string>
+    <string name="unlock_anim_crossfade">Crossfade</string>
+    <string name="unlock_anim_zoom_out">Zoom out</string>
+    <string name="unlock_anim_blur_dissolve">Blur dissolve</string>
+    <string name="unlock_anim_duration_label">Duration:</string>
+    <string name="unlock_anim_duration_value">Duration: %d ms</string>
+    <string name="setting_keep_lock_memory_heading">Keep lock screen wallpaper in memory</string>
+    <string name="setting_keep_lock_memory_description">Pins the rendered lock screen image in RAM to eliminate wake-up loading flashes on low-memory devices.</string>
+    <string name="setting_power_save_heading">Switch to nighttime wallpaper in Battery Saver</string>
+    <string name="setting_power_save_description">Automatically displays your darker nighttime wallpaper while Android Battery Saver mode is active.</string>
+
+    <!-- Fullscreen comparison preview -->
+    <string name="button_fullscreen_preview">Fullscreen Day/Night Preview</string>
+    <string name="preview_sim_date">Mon, Jun 15</string>
+    <string name="preview_sim_app_1">Gallery</string>
+    <string name="preview_sim_app_2">Camera</string>
+    <string name="preview_sim_app_3">Notes</string>
+    <string name="preview_sim_app_4">Settings</string>
+    <string name="preview_close">Close</string>
+
+    <!-- Profiles & local ZIP backup/restore -->
+    <string name="profiles_backup_title">Profiles &amp; Local Backup</string>
+    <string name="profile_save_heading">Save current setup as profile</string>
+    <string name="profile_save_description">Snapshots your current home &amp; lock wallpapers, color/brightness/warmth adjustments, framing, and trigger rules locally.</string>
+    <string name="profile_name_hint">Profile name (e.g. Workday, Minimal Dark)</string>
+    <string name="profile_save_button">Save</string>
+    <string name="profile_name_empty">Please enter a profile name</string>
+    <string name="profile_saved">Profile saved: %s</string>
+    <string name="profile_save_failed">Failed to save profile</string>
+    <string name="profile_list_heading">Saved profiles</string>
+    <string name="profile_list_empty">No saved profiles yet.</string>
+    <string name="profile_item_meta">%1$d file(s) · %2$s</string>
+    <string name="profile_apply_button">Apply</string>
+    <string name="profile_applied">Applied profile: %s</string>
+    <string name="profile_apply_failed">Failed to apply profile</string>
+    <string name="profile_delete_button">Delete</string>
+    <string name="profile_delete_confirm_title">Delete profile?</string>
+    <string name="profile_delete_confirm_message">Remove saved profile \"%s\"?</string>
+    <string name="backup_section_heading">Local ZIP Backup &amp; Restore</string>
+    <string name="backup_section_description">Export all settings, wallpapers, and slideshow playlists to a single local ZIP file, or restore a previous backup offline.</string>
+    <string name="backup_export_button">Export Backup ZIP</string>
+    <string name="backup_import_button">Restore Backup ZIP</string>
+    <string name="backup_export_success">Backup ZIP exported successfully</string>
+    <string name="backup_export_failed">Failed to export backup ZIP</string>
+    <string name="backup_import_confirm_title">Restore backup?</string>
+    <string name="backup_import_confirm_message">This will replace your current settings and wallpapers with the contents of the selected backup ZIP.</string>
+    <string name="backup_import_success">Backup restored (%d file(s))</string>
+    <string name="backup_import_failed">Invalid or corrupted backup ZIP</string>
+
 </resources>

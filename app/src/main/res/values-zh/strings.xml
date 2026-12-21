@@ -166,4 +166,132 @@
     <string name="setting_lux_description">设置从日间切换为夜间壁纸的环境光阈值（lux）。数值越大，在相对较亮的环境下就会提前切换为夜间壁纸。</string>
     <string name="setting_lux_current_value">当前环境光传感器读数：</string>
 
+    <!-- 夜间视觉预设、饱和度、护眼色温与构图裁切 -->
+    <string name="preset_soft_dim">柔和暗化</string>
+    <string name="preset_deep_night">深夜护眼</string>
+    <string name="preset_frosted_glass">柔焦磨砂</string>
+    <string name="preset_amoled_dark">AMOLED 极暗</string>
+    <string name="seek_bar_saturation">饱和度</string>
+    <string name="seek_bar_warmth">护眼暖色</string>
+    <string name="framing_drag_pinch_hint">单指拖动微调画面位置，双指捏合缩放构图</string>
+
+    <!-- 触发模式与手动覆盖 -->
+    <string name="night_mode_trigger_solar">本地日出日落（离线天文算法）</string>
+    <string name="night_mode_trigger_four_slot">四时段动态天色（黎明/日间/黄昏/夜间）</string>
+    <string name="manual_override_label">手动切换模式：</string>
+    <string name="override_auto">自动跟随规则</string>
+    <string name="override_force_day">强制日间壁纸</string>
+    <string name="override_force_night">强制夜间壁纸</string>
+
+    <!-- 快捷设置磁贴 -->
+    <string name="qs_tile_label">壁纸模式</string>
+    <string name="qs_tile_next_label">下一张壁纸</string>
+    <string name="qs_tile_next_ready">点按立即切换</string>
+    <string name="qs_tile_next_empty">请先添加轮播壁纸</string>
+
+    <!-- 离线日出日落与预设城市 -->
+    <string name="solar_city_label">城市位置（纯离线天文计算，无需定位权限）：</string>
+    <string name="solar_lat_hint">纬度</string>
+    <string name="solar_lon_hint">经度</string>
+    <string name="solar_times_summary">今日天文时刻：日出 %1$s · 日落 %2$s</string>
+    <string name="solar_coords_saved">经纬度坐标已保存</string>
+    <string name="solar_coords_invalid">请输入有效纬度（-89.9 至 89.9）与经度（-180 至 180）</string>
+    <string name="city_beijing">北京</string>
+    <string name="city_shanghai">上海</string>
+    <string name="city_guangzhou">广州</string>
+    <string name="city_shenzhen">深圳</string>
+    <string name="city_chengdu">成都</string>
+    <string name="city_hangzhou">杭州</string>
+    <string name="city_wuhan">武汉</string>
+    <string name="city_xian">西安</string>
+    <string name="city_hongkong">中国香港</string>
+    <string name="city_taipei">中国台北</string>
+    <string name="city_tokyo">东京</string>
+    <string name="city_singapore">新加坡</string>
+    <string name="city_london">伦敦</string>
+    <string name="city_berlin">柏林</string>
+    <string name="city_newyork">纽约</string>
+    <string name="city_sanfrancisco">旧金山</string>
+    <string name="city_sydney">悉尼</string>
+    <string name="city_custom">自定义经纬度</string>
+
+    <!-- 四时段动态天色 -->
+    <string name="slot_dawn">黎明</string>
+    <string name="slot_sunset">黄昏</string>
+    <string name="four_slot_use_solar">根据当地日出日落自动推算黎明与黄昏时段</string>
+    <string name="four_slot_extra_hint">可选：为黎明和黄昏单独挑选壁纸；留空时会自动基于日间壁纸叠加柔和晨曦/晚霞氛围调色。</string>
+    <string name="button_select_dawn_image">选择黎明壁纸</string>
+    <string name="button_select_sunset_image">选择黄昏壁纸</string>
+    <string name="slot_image_custom_set">已设置专属图片</string>
+    <string name="slot_image_auto_fallback">自动氛围调色（复用日间壁纸）</string>
+
+    <!-- 多图轮播与解锁换图 -->
+    <string name="slideshow_heading">多图轮播与解锁自动换壁纸</string>
+    <string name="slideshow_interval_label">轮换频率：</string>
+    <string name="slideshow_interval_unlock">每次解锁更换</string>
+    <string name="slideshow_interval_15m">每 15 分钟</string>
+    <string name="slideshow_interval_1h">每 1 小时</string>
+    <string name="slideshow_interval_6h">每 6 小时</string>
+    <string name="slideshow_interval_24h">每 24 小时</string>
+    <string name="slideshow_random_order">随机打乱顺序</string>
+    <string name="slideshow_day_count">日间图库：共 %d 张</string>
+    <string name="slideshow_night_count">夜间图库：共 %d 张</string>
+    <string name="slideshow_add_images">多选添加</string>
+    <string name="slideshow_import_folder">导入目录</string>
+    <string name="slideshow_clear">清空</string>
+    <string name="slideshow_next_now">立即切换下一张壁纸</string>
+    <string name="slideshow_imported_count">已成功导入 %d 张轮播图片</string>
+    <string name="slideshow_import_empty">未找到可导入的有效图片</string>
+    <string name="slideshow_next_empty">当前轮播图库为空，请先添加图片</string>
+
+    <!-- 解锁过渡动效、锁屏常驻缓存与省电联动 -->
+    <string name="unlock_anim_style_label">解锁过渡动效：</string>
+    <string name="unlock_anim_crossfade">平滑淡入淡出</string>
+    <string name="unlock_anim_zoom_out">微缩放平滑过渡</string>
+    <string name="unlock_anim_blur_dissolve">柔焦淡化过渡</string>
+    <string name="unlock_anim_duration_label">动效时长：</string>
+    <string name="unlock_anim_duration_value">动效时长：%d 毫秒</string>
+    <string name="setting_keep_lock_memory_heading">锁屏壁纸常驻内存防闪烁</string>
+    <string name="setting_keep_lock_memory_description">将已渲染的锁屏壁纸固定在缓存中，避免亮屏唤醒时重新解码导致的短暂黑屏或闪烁。</string>
+    <string name="setting_power_save_heading">省电模式下自动切换夜间壁纸</string>
+    <string name="setting_power_save_description">当系统开启省电模式时，自动展示更深色省电的夜间壁纸方案。</string>
+
+    <!-- 全屏对比预览 -->
+    <string name="button_fullscreen_preview">全屏日夜效果对比预览</string>
+    <string name="preview_sim_date">6月15日 周一</string>
+    <string name="preview_sim_app_1">相册</string>
+    <string name="preview_sim_app_2">相机</string>
+    <string name="preview_sim_app_3">笔记</string>
+    <string name="preview_sim_app_4">设置</string>
+    <string name="preview_close">关闭</string>
+
+    <!-- 命名方案与本地 ZIP 备份恢复 -->
+    <string name="profiles_backup_title">壁纸方案与本地备份</string>
+    <string name="profile_save_heading">保存当前配置为壁纸方案</string>
+    <string name="profile_save_description">将当前主屏/锁屏壁纸、色彩亮度色温参数、构图裁切与切换规则打包保存为独立方案，随时一键切换。</string>
+    <string name="profile_name_hint">输入方案名称（如：工作日、极暗护眼）</string>
+    <string name="profile_save_button">保存</string>
+    <string name="profile_name_empty">请先输入方案名称</string>
+    <string name="profile_saved">已保存方案：%s</string>
+    <string name="profile_save_failed">保存方案失败</string>
+    <string name="profile_list_heading">已保存的壁纸方案</string>
+    <string name="profile_list_empty">暂无已保存的方案。</string>
+    <string name="profile_item_meta">含 %1$d 个文件 · %2$s</string>
+    <string name="profile_apply_button">应用</string>
+    <string name="profile_applied">已切换方案：%s</string>
+    <string name="profile_apply_failed">应用方案失败</string>
+    <string name="profile_delete_button">删除</string>
+    <string name="profile_delete_confirm_title">删除该方案？</string>
+    <string name="profile_delete_confirm_message">确定要删除已保存的壁纸方案「%s」吗？</string>
+    <string name="backup_section_heading">本地 ZIP 完整备份与恢复</string>
+    <string name="backup_section_description">将全部设置、主锁屏壁纸与轮播图库离线导出为单个 ZIP 文件，换机或重装后可随时一键还原。</string>
+    <string name="backup_export_button">导出备份 ZIP</string>
+    <string name="backup_import_button">从 ZIP 恢复备份</string>
+    <string name="backup_export_success">备份 ZIP 导出成功</string>
+    <string name="backup_export_failed">导出备份 ZIP 失败</string>
+    <string name="backup_import_confirm_title">确认恢复备份？</string>
+    <string name="backup_import_confirm_message">恢复操作将使用所选 ZIP 中的配置与壁纸覆盖当前设置，是否继续？</string>
+    <string name="backup_import_success">备份已恢复（共 %d 个文件）</string>
+    <string name="backup_import_failed">备份文件无效或已损坏</string>
+
 </resources>

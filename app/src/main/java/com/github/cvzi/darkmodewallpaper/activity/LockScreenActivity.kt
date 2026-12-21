@@ -1,5 +1,6 @@
 /*  DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
     Copyright © 2021 cuzi@openmail.cc
+    Haoke Community Optimization additions Copyright © 2026 Haoke Tools
 
     This file is part of DarkModeLiveWallpaper.
 
@@ -21,7 +22,12 @@ package com.github.cvzi.darkmodewallpaper.activity
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import com.github.cvzi.darkmodewallpaper.DarkWallpaperService
+import com.github.cvzi.darkmodewallpaper.OnSeekBarProgress
+import com.github.cvzi.darkmodewallpaper.R
+import com.github.cvzi.darkmodewallpaper.UnlockAnimationStyle
 
 /**
  * Separate settings for lock screen wallpaper
@@ -41,6 +47,36 @@ open class LockScreenActivity : MainActivity() {
 
         binding.switchAnimateFromLockScreen.setOnCheckedChangeListener { _, isChecked ->
             preferencesGlobal.animateFromLockScreen = isChecked
+        }
+
+        ArrayAdapter.createFromResource(
+            this,
+            R.array.unlock_animation_style_values,
+            android.R.layout.simple_spinner_item
+        ).also { adapter ->
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.spinnerUnlockAnimStyle.adapter = adapter
+            binding.spinnerUnlockAnimStyle.setSelection(preferencesGlobal.unlockAnimationStyle.ordinal)
+            binding.spinnerUnlockAnimStyle.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                    val style = UnlockAnimationStyle.entries.getOrElse(pos) { UnlockAnimationStyle.CROSSFADE }
+                    preferencesGlobal.unlockAnimationStyle = style
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>) {}
+            }
+        }
+
+        binding.seekBarUnlockDuration.max = 450 // 150..600 ms
+        binding.seekBarUnlockDuration.setOnSeekBarChangeListener(OnSeekBarProgress { progress ->
+            val durationMs = 150 + progress
+            preferencesGlobal.unlockAnimationDurationMs = durationMs
+            binding.textUnlockDurationLabel.text = getString(R.string.unlock_anim_duration_value, durationMs)
+        })
+
+        binding.switchKeepLockInMemory.setOnCheckedChangeListener { _, isChecked ->
+            preferencesGlobal.keepLockScreenInMemory = isChecked
+            DarkWallpaperService.setKeepLockScreenInMemory(isChecked)
         }
     }
 
@@ -63,6 +99,11 @@ open class LockScreenActivity : MainActivity() {
                 preferencesGlobal.animateFromLockScreen
             switchSeparateLockScreen.isChecked =
                 preferencesGlobal.separateLockScreen
+            spinnerUnlockAnimStyle.setSelection(preferencesGlobal.unlockAnimationStyle.ordinal)
+            val dur = preferencesGlobal.unlockAnimationDurationMs
+            seekBarUnlockDuration.progress = (dur - 150).coerceIn(0, 450)
+            textUnlockDurationLabel.text = getString(R.string.unlock_anim_duration_value, dur)
+            switchKeepLockInMemory.isChecked = preferencesGlobal.keepLockScreenInMemory
         }
     }
 

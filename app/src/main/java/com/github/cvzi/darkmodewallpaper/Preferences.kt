@@ -25,6 +25,7 @@ import android.graphics.Color
 import android.os.Build
 import android.util.Log
 import androidx.core.content.edit
+import org.json.JSONObject
 
 class Preferences(mContext: Context, private val prefFile: StringRes) {
     companion object {
@@ -555,6 +556,251 @@ class Preferences(mContext: Context, private val prefFile: StringRes) {
                 value.toString()
             )
         }
+
+    /** Value 0.0 to 2.0, default 1.0 */
+    var saturationDay: Float
+        get() = (pref.getString(context.getString(R.string.pref_saturation_day_key), "1.0")
+            ?.toFloatOrNull() ?: 1.0f).coerceIn(0f, 2f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_saturation_day_key), value.coerceIn(0f, 2f).toString())
+        }
+
+    /** Value 0.0 to 2.0, default 1.0 */
+    var saturationNight: Float
+        get() = (pref.getString(context.getString(R.string.pref_saturation_night_key), "1.0")
+            ?.toFloatOrNull() ?: 1.0f).coerceIn(0f, 2f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_saturation_night_key), value.coerceIn(0f, 2f).toString())
+        }
+
+    /** Value -1.0 (cool) to 1.0 (warm eye-care), default 0.0 */
+    var warmthDay: Float
+        get() = (pref.getString(context.getString(R.string.pref_warmth_day_key), "0.0")
+            ?.toFloatOrNull() ?: 0.0f).coerceIn(-1f, 1f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_warmth_day_key), value.coerceIn(-1f, 1f).toString())
+        }
+
+    /** Value -1.0 (cool) to 1.0 (warm eye-care), default 0.0 */
+    var warmthNight: Float
+        get() = (pref.getString(context.getString(R.string.pref_warmth_night_key), "0.0")
+            ?.toFloatOrNull() ?: 0.0f).coerceIn(-1f, 1f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_warmth_night_key), value.coerceIn(-1f, 1f).toString())
+        }
+
+    /** Interactive framing offset X (-1.0 to 1.0) */
+    var cropOffsetXDay: Float
+        get() = (pref.getString(context.getString(R.string.pref_crop_offset_x_day_key), "0.0")
+            ?.toFloatOrNull() ?: 0f).coerceIn(-1f, 1f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_crop_offset_x_day_key), value.coerceIn(-1f, 1f).toString())
+        }
+
+    var cropOffsetYDay: Float
+        get() = (pref.getString(context.getString(R.string.pref_crop_offset_y_day_key), "0.0")
+            ?.toFloatOrNull() ?: 0f).coerceIn(-1f, 1f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_crop_offset_y_day_key), value.coerceIn(-1f, 1f).toString())
+        }
+
+    var cropScaleDay: Float
+        get() = (pref.getString(context.getString(R.string.pref_crop_scale_day_key), "1.0")
+            ?.toFloatOrNull() ?: 1f).coerceIn(1f, 3f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_crop_scale_day_key), value.coerceIn(1f, 3f).toString())
+        }
+
+    var cropOffsetXNight: Float
+        get() = (pref.getString(context.getString(R.string.pref_crop_offset_x_night_key), "0.0")
+            ?.toFloatOrNull() ?: 0f).coerceIn(-1f, 1f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_crop_offset_x_night_key), value.coerceIn(-1f, 1f).toString())
+        }
+
+    var cropOffsetYNight: Float
+        get() = (pref.getString(context.getString(R.string.pref_crop_offset_y_night_key), "0.0")
+            ?.toFloatOrNull() ?: 0f).coerceIn(-1f, 1f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_crop_offset_y_night_key), value.coerceIn(-1f, 1f).toString())
+        }
+
+    var cropScaleNight: Float
+        get() = (pref.getString(context.getString(R.string.pref_crop_scale_night_key), "1.0")
+            ?.toFloatOrNull() ?: 1f).coerceIn(1f, 3f)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_crop_scale_night_key), value.coerceIn(1f, 3f).toString())
+        }
+
+    var animatedFileDawn: Boolean
+        get() = pref.getBoolean(context.getString(R.string.pref_animated_file_dawn_key), false)
+        set(value) = pref.edit {
+            putBoolean(context.getString(R.string.pref_animated_file_dawn_key), value)
+        }
+
+    var animatedFileSunset: Boolean
+        get() = pref.getBoolean(context.getString(R.string.pref_animated_file_sunset_key), false)
+        set(value) = pref.edit {
+            putBoolean(context.getString(R.string.pref_animated_file_sunset_key), value)
+        }
+
+    var manualOverrideMode: ManualOverrideMode
+        get() = ManualOverrideMode.valueOfOrFirst(
+            pref.getString(context.getString(R.string.pref_manual_override_mode_key), ManualOverrideMode.AUTO.name)
+        )
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_manual_override_mode_key), value.name)
+        }
+
+    var powerSaveNightMode: Boolean
+        get() = pref.getBoolean(context.getString(R.string.pref_power_save_night_mode_key), false)
+        set(value) = pref.edit {
+            putBoolean(context.getString(R.string.pref_power_save_night_mode_key), value)
+        }
+
+    var solarCityId: String
+        get() = pref.getString(context.getString(R.string.pref_solar_city_id_key), "beijing") ?: "beijing"
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_solar_city_id_key), value)
+        }
+
+    var solarLatitude: Double
+        get() = (pref.getString(context.getString(R.string.pref_solar_latitude_key), "39.9042")
+            ?.toDoubleOrNull() ?: 39.9042).coerceIn(-89.9, 89.9)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_solar_latitude_key), value.coerceIn(-89.9, 89.9).toString())
+        }
+
+    var solarLongitude: Double
+        get() = (pref.getString(context.getString(R.string.pref_solar_longitude_key), "116.4074")
+            ?.toDoubleOrNull() ?: 116.4074).coerceIn(-180.0, 180.0)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_solar_longitude_key), value.coerceIn(-180.0, 180.0).toString())
+        }
+
+    var fourSlotUseSolar: Boolean
+        get() = pref.getBoolean(context.getString(R.string.pref_four_slot_use_solar_key), true)
+        set(value) = pref.edit {
+            putBoolean(context.getString(R.string.pref_four_slot_use_solar_key), value)
+        }
+
+    var fourSlotDawnStart: String
+        get() = pref.getString(context.getString(R.string.pref_four_slot_dawn_start_key), "05:30") ?: "05:30"
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_four_slot_dawn_start_key), value)
+        }
+
+    var fourSlotDayStart: String
+        get() = pref.getString(context.getString(R.string.pref_four_slot_day_start_key), "08:00") ?: "08:00"
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_four_slot_day_start_key), value)
+        }
+
+    var fourSlotSunsetStart: String
+        get() = pref.getString(context.getString(R.string.pref_four_slot_sunset_start_key), "17:30") ?: "17:30"
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_four_slot_sunset_start_key), value)
+        }
+
+    var fourSlotNightStart: String
+        get() = pref.getString(context.getString(R.string.pref_four_slot_night_start_key), "20:00") ?: "20:00"
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_four_slot_night_start_key), value)
+        }
+
+    var slideshowEnabled: Boolean
+        get() = pref.getBoolean(context.getString(R.string.pref_slideshow_enabled_key), false)
+        set(value) = pref.edit {
+            putBoolean(context.getString(R.string.pref_slideshow_enabled_key), value)
+        }
+
+    /** 0 = rotate on every unlock; >0 = interval in minutes */
+    var slideshowIntervalMinutes: Int
+        get() = pref.getString(context.getString(R.string.pref_slideshow_interval_minutes_key), "0")
+            ?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_slideshow_interval_minutes_key), value.coerceAtLeast(0).toString())
+        }
+
+    var slideshowRandomOrder: Boolean
+        get() = pref.getBoolean(context.getString(R.string.pref_slideshow_random_order_key), false)
+        set(value) = pref.edit {
+            putBoolean(context.getString(R.string.pref_slideshow_random_order_key), value)
+        }
+
+    var unlockAnimationStyle: UnlockAnimationStyle
+        get() = UnlockAnimationStyle.valueOfOrFirst(
+            pref.getString(context.getString(R.string.pref_unlock_animation_style_key), UnlockAnimationStyle.CROSSFADE.name)
+        )
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_unlock_animation_style_key), value.name)
+        }
+
+    var unlockAnimationDurationMs: Int
+        get() = (pref.getString(context.getString(R.string.pref_unlock_animation_duration_ms_key), "280")
+            ?.toIntOrNull() ?: 280).coerceIn(150, 600)
+        set(value) = pref.edit {
+            putString(context.getString(R.string.pref_unlock_animation_duration_ms_key), value.coerceIn(150, 600).toString())
+        }
+
+    var keepLockScreenInMemory: Boolean
+        get() = pref.getBoolean(context.getString(R.string.pref_keep_lock_screen_in_memory_key), false)
+        set(value) = pref.edit {
+            putBoolean(context.getString(R.string.pref_keep_lock_screen_in_memory_key), value)
+        }
+
+    fun exportToJson(): JSONObject {
+        val root = JSONObject()
+        for ((k, v) in pref.all) {
+            if (v == null) continue
+            val entry = JSONObject()
+            when (v) {
+                is Boolean -> {
+                    entry.put("t", "b")
+                    entry.put("v", v)
+                }
+                is Int -> {
+                    entry.put("t", "i")
+                    entry.put("v", v)
+                }
+                is Long -> {
+                    entry.put("t", "l")
+                    entry.put("v", v)
+                }
+                is Float -> {
+                    entry.put("t", "f")
+                    entry.put("v", v.toDouble())
+                }
+                is String -> {
+                    entry.put("t", "s")
+                    entry.put("v", v)
+                }
+                else -> continue
+            }
+            root.put(k, entry)
+        }
+        return root
+    }
+
+    fun importFromJson(root: JSONObject, clearExisting: Boolean = true) {
+        pref.edit(commit = true) {
+            if (clearExisting) {
+                clear()
+            }
+            val keys = root.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val entry = root.optJSONObject(key) ?: continue
+                when (entry.optString("t")) {
+                    "b" -> putBoolean(key, entry.optBoolean("v"))
+                    "i" -> putInt(key, entry.optInt("v"))
+                    "l" -> putLong(key, entry.optLong("v"))
+                    "f" -> putFloat(key, entry.optDouble("v").toFloat())
+                    "s" -> putString(key, entry.optString("v"))
+                }
+            }
+        }
+    }
 
     override fun toString(): String {
         return super.toString() + "[${context.getString(prefFile)}]"

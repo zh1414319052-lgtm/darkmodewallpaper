@@ -41,6 +41,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.service.wallpaper.WallpaperService
 import android.util.Log
 import android.view.Display
@@ -171,6 +172,40 @@ class DarkWallpaperService : WallpaperService() {
         fun enableSoftReferencesCache(useSoftReferences: Boolean) =
             imageCache.enableSoftReferences(useSoftReferences)
 
+        fun setKeepLockScreenInMemory(keep: Boolean) {
+            if (!keep) {
+                imageCache.clearPinned()
+            }
+        }
+
+        fun nextSlideshowWallpaper(context: Context): Boolean {
+            val prefs = Preferences(context, R.string.pref_file)
+            val activeSlot = SolarCalculator.resolveActiveTimeSlot(context, prefs)
+            val manager = SlideshowManager(context)
+            val dayOrNight = activeSlot.toDayOrNight()
+            val homeTarget = if (dayOrNight == NIGHT && (!prefs.useNightWallpaper || manager.count(NIGHT, false) == 0)) {
+                DAY
+            } else {
+                dayOrNight
+            }
+            var advanced = manager.advance(homeTarget, isLockScreen = false, randomOrder = prefs.slideshowRandomOrder) != null
+            if (prefs.separateLockScreen) {
+                val lockPrefs = Preferences(context, R.string.pref_file_lock_screen)
+                val lockTarget = if (dayOrNight == NIGHT && (!lockPrefs.useNightWallpaper || manager.count(NIGHT, true) == 0)) {
+                    DAY
+                } else {
+                    dayOrNight
+                }
+                if (manager.advance(lockTarget, isLockScreen = true, randomOrder = prefs.slideshowRandomOrder) != null) {
+                    advanced = true
+                }
+            }
+            if (advanced) {
+                invalidate(forceReload = false)
+            }
+            return advanced
+        }
+
         fun updateLuxThreshold() {
             synchronized(SERVICES) {
                 for (service in SERVICES) {
@@ -182,9 +217,28 @@ class DarkWallpaperService : WallpaperService() {
 
     private val self = WeakReference(this)
     private lateinit var preferencesGlobal: Preferences
+    private lateinit var slideshowManager: SlideshowManager
     private val mainHandler = Handler(Looper.getMainLooper())
     private val localizedResources = AppLanguageHelper.LocalizedResourcesCache()
     private val delayedInvalidateRunnable = Runnable { invalidate() }
+    private var systemEventsReceiverRegistered = false
+
+    private val systemEventsReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> {
+                    if (preferencesGlobal.powerSaveNightMode) {
+                        updateDayOrNightForAll()
+                    }
+                }
+                Intent.ACTION_USER_PRESENT -> {
+                    if (preferencesGlobal.slideshowEnabled && preferencesGlobal.slideshowIntervalMinutes == 0) {
+                        nextSlideshowWallpaper(this@DarkWallpaperService)
+                    }
+                }
+            }
+        }
+    }
 
     private fun localizedString(resId: Int, vararg args: Any): String {
         val res = localizedResources.get(this, resources)
@@ -234,10 +288,13 @@ class DarkWallpaperService : WallpaperService() {
 
     fun onLuxChange(lux: Float) {
         lastLux = lux
+        if (preferencesGlobal.manualOverrideMode != ManualOverrideMode.AUTO) {
+            return
+        }
         if (lux < luxThreshold) {
-            updateDayOrNightForAll(NIGHT, false)
+            updateDayOrNightForAll(TimeSlot.NIGHT, false)
         } else {
-            updateDayOrNightForAll(DAY, false)
+            updateDayOrNightForAll(isActiveTimeSlot(), false)
         }
     }
 
@@ -255,6 +312,19 @@ class DarkWallpaperService : WallpaperService() {
         keyguardService = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
 
         preferencesGlobal = Preferences(this, R.string.pref_file)
+        slideshowManager = SlideshowManager(this)
+
+        val filter = IntentFilter().apply {
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(systemEventsReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @SuppressLint("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(systemEventsReceiver, filter)
+        }
+        systemEventsReceiverRegistered = true
 
         // Try moving preferences to device protected storage
         Preferences.movePreferencesToDeviceProtectedStorage(
@@ -289,13 +359,25 @@ class DarkWallpaperService : WallpaperService() {
         }
         mainHandler.removeCallbacks(delayedInvalidateRunnable)
         unRegisterLightSensor()
+        if (systemEventsReceiverRegistered) {
+            try {
+                unregisterReceiver(systemEventsReceiver)
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "unregisterReceiver(systemEventsReceiver) failed", e)
+            }
+            systemEventsReceiverRegistered = false
+        }
         super.onDestroy()
     }
 
     override fun onTrimMemory(level: Int) {
         Log.d(TAG, "onTrimMemory(level=$level)")
         if (level > TRIM_MEMORY_BACKGROUND && preferencesGlobal.autoClearMemory && imageCache.size > 4) {
-            imageCache.clear()
+            if (preferencesGlobal.keepLockScreenInMemory) {
+                imageCache.clearNonPinned()
+            } else {
+                imageCache.clear()
+            }
         }
         super.onTrimMemory(level)
     }
@@ -310,35 +392,27 @@ class DarkWallpaperService : WallpaperService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (preferencesGlobal.nightModeTrigger == NightModeTrigger.SYSTEM) {
-            var newDayOrNight: DayOrNight? = null
-            when (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) {
-                Configuration.UI_MODE_NIGHT_NO -> {
-                    newDayOrNight = DAY
-                }
-
-                Configuration.UI_MODE_NIGHT_YES -> {
-                    newDayOrNight = NIGHT
-                }
-            }
-            if (newDayOrNight != null) {
-                updateDayOrNightForAll(newDayOrNight)
-            }
+        if (preferencesGlobal.nightModeTrigger == NightModeTrigger.SYSTEM &&
+            preferencesGlobal.manualOverrideMode == ManualOverrideMode.AUTO
+        ) {
+            updateDayOrNightForAll()
         }
         // Update all wallpapers after 3 seconds
         mainHandler.removeCallbacks(delayedInvalidateRunnable)
         mainHandler.postDelayed(delayedInvalidateRunnable, 3000)
     }
 
-    private fun updateDayOrNightForAll(newDayOrNight: Boolean? = null, update: Boolean = true) {
+    private fun updateDayOrNightForAll(newTimeSlot: TimeSlot? = null, update: Boolean = true) {
+        val resolvedSlot = newTimeSlot ?: isActiveTimeSlot()
         synchronized(engines) {
             for (engine in engines) {
                 engine.get()?.run {
                     if (!this.fixedConfig) {
-                        if (newDayOrNight != null && newDayOrNight == this.dayOrNight) {
+                        if (newTimeSlot != null && newTimeSlot == this.timeSlot) {
                             return@run
                         }
-                        this.dayOrNight = newDayOrNight ?: isDayOrNightMode()
+                        this.timeSlot = resolvedSlot
+                        this.dayOrNight = resolvedSlot.toDayOrNight()
                         if (update) {
                             this.update()
                         } else {
@@ -391,16 +465,12 @@ class DarkWallpaperService : WallpaperService() {
         }
     }
 
-    fun isDayOrNightMode(): DayOrNight {
-        return when (preferencesGlobal.nightModeTrigger) {
-            NightModeTrigger.TIMERANGE -> {
-                timeIsInTimeRange(preferencesGlobal.nightModeTimeRange)
-            }
+    fun isActiveTimeSlot(): TimeSlot {
+        return SolarCalculator.resolveActiveTimeSlot(this, preferencesGlobal)
+    }
 
-            else -> {
-                resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            }
-        }
+    fun isDayOrNightMode(): DayOrNight {
+        return isActiveTimeSlot().toDayOrNight()
     }
 
     private data class LoadRequest(
@@ -413,12 +483,16 @@ class DarkWallpaperService : WallpaperService() {
         val brightness: Float?,
         val contrast: Float?,
         val blur: Float?,
+        val saturation: Float?,
+        val warmth: Float?,
         val scrollingMode: ScrollingMode?,
         val loadAnimated: Boolean,
+        val pinInCache: Boolean,
         val cacheKey: String
     )
 
     private inner class WallpaperEngine : Engine() {
+        var timeSlot: TimeSlot = TimeSlot.DAY
         var dayOrNight: DayOrNight = DAY
         var hasSeparateLockScreenSettings = false
         var isLockScreen = false
@@ -497,12 +571,14 @@ class DarkWallpaperService : WallpaperService() {
                 } else {
                     false
                 }
+                timeSlot = TimeSlot.fromDayOrNight(dayOrNight)
                 isLockScreen = c > 1
                 fixedConfig = true
             } else {
-                dayOrNight = isDayOrNightMode()
+                timeSlot = isActiveTimeSlot()
+                dayOrNight = timeSlot.toDayOrNight()
             }
-            imageProvider.get(dayOrNight, isLockScreen) {
+            imageProvider.get(timeSlot, isLockScreen) {
                 wallpaperImage = it
             }
         }
@@ -574,7 +650,7 @@ class DarkWallpaperService : WallpaperService() {
             val previousCacheKey = lastRenderedCacheKey
             val previousOverlayColor = lastRenderedOverlayColor
             isLockScreen = hasSeparateLockScreenSettings && keyguardService.isDeviceLocked
-            imageProvider.get(dayOrNight, isLockScreen) { newWallpaperImage ->
+            imageProvider.get(timeSlot, isLockScreen) { newWallpaperImage ->
                 if (isDestroyed) return@get
                 val actualLockScreen = hasSeparateLockScreenSettings && keyguardService.isDeviceLocked
                 if (isLockScreen != actualLockScreen) {
@@ -604,17 +680,23 @@ class DarkWallpaperService : WallpaperService() {
                                 previousWallpaperImage?.brightness,
                                 previousWallpaperImage?.contrast,
                                 previousWallpaperImage?.blur,
+                                previousWallpaperImage?.saturation,
+                                previousWallpaperImage?.warmth,
                                 file.absolutePath
                             )
                             imageCache[fallbackKey]
                         }
+                        val animDuration = preferencesGlobal.unlockAnimationDurationMs.toLong()
+                        val animStyle = preferencesGlobal.unlockAnimationStyle
                         if (cachedPrevious?.isValid() == true) {
                             // Blend from bitmap/drawable
                             blendImages = BlendImages(
                                 cachedPrevious.getBitmapOrDrawable(),
                                 previousOverlayColor,
                                 blendFromOffsetXPixel,
-                                blendFromOffsetYPixel
+                                blendFromOffsetYPixel,
+                                durationMs = animDuration,
+                                style = animStyle
                             )
                         }
 
@@ -624,7 +706,9 @@ class DarkWallpaperService : WallpaperService() {
                                 null,
                                 previousOverlayColor,
                                 blendFromOffsetXPixel,
-                                blendFromOffsetYPixel
+                                blendFromOffsetYPixel,
+                                durationMs = animDuration,
+                                style = animStyle
                             )
                         }
 
@@ -647,11 +731,21 @@ class DarkWallpaperService : WallpaperService() {
                 isLockScreen = keyguardService.isDeviceLocked
                 return onLockScreenStatusChanged()
             }
-            if (!fixedConfig && preferencesGlobal.nightModeTrigger == NightModeTrigger.TIMERANGE) {
-                // Update night mode according to time range
-                val newDayOrNight: DayOrNight = isDayOrNightMode()
-                if (newDayOrNight != dayOrNight) {
-                    updateDayOrNightForAll(newDayOrNight)
+            if (!fixedConfig) {
+                val newSlot = isActiveTimeSlot()
+                if (newSlot != timeSlot) {
+                    updateDayOrNightForAll(newSlot)
+                }
+                if (visible && preferencesGlobal.slideshowEnabled && preferencesGlobal.slideshowIntervalMinutes > 0) {
+                    if (slideshowManager.advanceIfDue(
+                            dayOrNight = timeSlot.toDayOrNight(),
+                            isLockScreen = isLockScreen,
+                            intervalMinutes = preferencesGlobal.slideshowIntervalMinutes,
+                            randomOrder = preferencesGlobal.slideshowRandomOrder
+                        )
+                    ) {
+                        invalid = true
+                    }
                 }
             }
 
@@ -805,7 +899,7 @@ class DarkWallpaperService : WallpaperService() {
         }
 
         private fun wallpaperColorsKey(key: String): String {
-            return "$key $currentImageFile ${overlayPaint.color} ${wallpaperImage?.brightness} ${wallpaperImage?.contrast} ${wallpaperImage?.blur}"
+            return "$key $currentImageFile ${overlayPaint.color} ${wallpaperImage?.brightness} ${wallpaperImage?.contrast} ${wallpaperImage?.blur} ${wallpaperImage?.saturation} ${wallpaperImage?.warmth}"
         }
 
         private fun wallpaperColorsShouldCalculate(wallpaperColorsKey: String): Boolean {
@@ -991,6 +1085,8 @@ class DarkWallpaperService : WallpaperService() {
                     wallpaperImage?.brightness,
                     wallpaperImage?.contrast,
                     wallpaperImage?.blur,
+                    wallpaperImage?.saturation,
+                    wallpaperImage?.warmth,
                     it.absolutePath
                 )
             }
@@ -1044,7 +1140,9 @@ class DarkWallpaperService : WallpaperService() {
                     request.desiredHeight,
                     request.brightness,
                     request.contrast,
-                    request.blur
+                    request.blur,
+                    request.saturation,
+                    request.warmth
                 )
                 isDesired = isDesiredSize
                 currentBitmap = bm
@@ -1060,7 +1158,12 @@ class DarkWallpaperService : WallpaperService() {
                 val err = localizedString(R.string.wallpaper_load_failed, request.imageFile.name)
                 return Triple(null, false, err)
             } else {
-                imageCache[request.cacheKey] = ScaledBitmapOrDrawable(ScaledBitmap(currentBitmap, isDesired))
+                val entry = ScaledBitmapOrDrawable(ScaledBitmap(currentBitmap, isDesired))
+                if (request.pinInCache) {
+                    imageCache.setPinned(request.cacheKey, entry)
+                } else {
+                    imageCache[request.cacheKey] = entry
+                }
                 return Triple(currentBitmap, isDesired, null)
             }
         }
@@ -1071,11 +1174,13 @@ class DarkWallpaperService : WallpaperService() {
             statusRequestedSize.set(requestWidth, requestHeight)
             val drawable = loadImageFile(request.imageFile)
 
-            // Apply contrast and brightness
+            // Apply contrast, brightness, saturation and warmth
             val contrast = request.contrast ?: 1f
             val brightness = request.brightness ?: 0f
-            if (abs(brightness) > 3f || abs(contrast - 1f) > 0.01f) {
-                drawable?.colorFilter = createColorMatrix(brightness, contrast)
+            val saturation = request.saturation ?: 1f
+            val warmth = request.warmth ?: 0f
+            if (abs(brightness) > 3f || abs(contrast - 1f) > 0.01f || abs(saturation - 1f) > 0.01f || abs(warmth) > 0.01f) {
+                drawable?.colorFilter = createColorMatrix(brightness, contrast, saturation, warmth)
             } else {
                 drawable?.clearColorFilter()
             }
@@ -1092,7 +1197,11 @@ class DarkWallpaperService : WallpaperService() {
             } else {
                 val scaledBitmapOrDrawable = ScaledBitmapOrDrawable(drawable = drawable)
                 scaledBitmapOrDrawable.isDesiredSize = isDesired
-                imageCache[request.cacheKey] = scaledBitmapOrDrawable
+                if (request.pinInCache) {
+                    imageCache.setPinned(request.cacheKey, scaledBitmapOrDrawable)
+                } else {
+                    imageCache[request.cacheKey] = scaledBitmapOrDrawable
+                }
                 return Triple(drawable, isDesired, null)
             }
         }
@@ -1106,7 +1215,7 @@ class DarkWallpaperService : WallpaperService() {
             customBitmapOrDrawable: BitmapOrDrawable? = null,
             isDesiredSize: Boolean = false
         ) {
-            imageProvider.get(dayOrNight, isLockScreen) {
+            imageProvider.get(timeSlot, isLockScreen) {
                 wallpaperImage = it
                 updateCanvas(customBitmapOrDrawable, isDesiredSize)
             }
@@ -1149,6 +1258,8 @@ class DarkWallpaperService : WallpaperService() {
                     wallpaperImage?.brightness,
                     wallpaperImage?.contrast,
                     wallpaperImage?.blur,
+                    wallpaperImage?.saturation,
+                    wallpaperImage?.warmth,
                     imageFile.absolutePath,
                     currentOrientation
                 )
@@ -1191,8 +1302,11 @@ class DarkWallpaperService : WallpaperService() {
                                     brightness = wallpaperImage?.brightness,
                                     contrast = wallpaperImage?.contrast,
                                     blur = wallpaperImage?.blur,
+                                    saturation = wallpaperImage?.saturation,
+                                    warmth = wallpaperImage?.warmth,
                                     scrollingMode = wallpaperImage?.scrollingMode,
                                     loadAnimated = wallpaperImage?.animated == true,
+                                    pinInCache = isLockScreen && preferencesGlobal.keepLockScreenInMemory,
                                     cacheKey = key
                                 )
                             )
@@ -1394,6 +1508,14 @@ class DarkWallpaperService : WallpaperService() {
             statusImageSize.set(bitmap.width, bitmap.height)
             statusScaledImageSize.set(0, 0)
             blendImages = null
+            val cropScale = (wallpaperImage?.cropScale ?: 1f).coerceIn(1f, 3f)
+            val cropOffsetX = (wallpaperImage?.cropOffsetX ?: 0f).coerceIn(-1f, 1f)
+            val cropOffsetY = (wallpaperImage?.cropOffsetY ?: 0f).coerceIn(-1f, 1f)
+            val scaledW = bitmap.width * cropScale
+            val scaledH = bitmap.height * cropScale
+            val slackX = maxOf(0f, (scaledW - width) * 0.5f)
+            val slackY = maxOf(0f, (scaledH - height) * 0.5f)
+
             // Store current offset, in case of blending two bitmaps we will need the last offset
             if (shouldScroll && !isSecondaryDisplay) {
                 blendFromOffsetXPixel = if (reverseScroll) {
@@ -1411,45 +1533,45 @@ class DarkWallpaperService : WallpaperService() {
                 blendFromOffsetYPixel = -0.5f * (bitmap.height - height)
             }
 
-            // Zoom in (e.g. in task view)
-            statusZoom = if (hasZoom) {
-                canvas.save()
-                canvas.scale(
-                    1.0f + 0.05f * zoom, 1.0f + 0.05f * zoom,
-                    0.5f * width, 0.5f * height
-                )
-                zoom
-            } else {
-                0f
-            }
+            val panX = if (!shouldScroll || isSecondaryDisplay) cropOffsetX * slackX else 0f
+            val panY = cropOffsetY * slackY
 
-            // Draw bitmap
-            try {
-                canvas.drawBitmap(
-                    bitmap,
-                    blendFromOffsetXPixel,
-                    blendFromOffsetYPixel,
-                    null
-                )
-            } catch (e: RuntimeException) {
-                Log.e(
-                    TAG,
-                    "canvas.drawBitmap() Bitmap: ${bitmap.width}x${bitmap.height} ${bitmap.byteCount}bytes",
-                    e
-                )
-            }
+            val totalZoomScale = (if (hasZoom) 1.0f + 0.05f * zoom else 1.0f) * cropScale
+            statusZoom = if (hasZoom) zoom else 0f
 
-            //  and color
-            if (overlayPaint.color != 0) {
-                canvas.drawPaint(overlayPaint)
-            }
-
-            // Turn of zoom if it reached zero
-            if (hasZoom) {
-                canvas.restore()
-                if (zoom == 0f) {
-                    hasZoom = false
+            canvas.withSave {
+                if (panX != 0f || panY != 0f) {
+                    translate(panX, panY)
                 }
+                if (totalZoomScale != 1.0f) {
+                    scale(totalZoomScale, totalZoomScale, 0.5f * width, 0.5f * height)
+                }
+
+                // Draw bitmap
+                try {
+                    drawBitmap(
+                        bitmap,
+                        blendFromOffsetXPixel,
+                        blendFromOffsetYPixel,
+                        null
+                    )
+                } catch (e: RuntimeException) {
+                    Log.e(
+                        TAG,
+                        "canvas.drawBitmap() Bitmap: ${bitmap.width}x${bitmap.height} ${bitmap.byteCount}bytes",
+                        e
+                    )
+                }
+
+                //  and color
+                if (overlayPaint.color != 0) {
+                    drawPaint(overlayPaint)
+                }
+            }
+
+            // Turn off zoom if it reached zero
+            if (hasZoom && zoom == 0f) {
+                hasZoom = false
             }
             return WallpaperStatusLoadedImage()
         }
@@ -1463,6 +1585,12 @@ class DarkWallpaperService : WallpaperService() {
 
             val (scale, imageWidth, imageHeight) = scaleDrawableToCanvas(drawable, width, height)
             statusScaledImageSize.set(imageWidth, imageHeight)
+
+            val cropScale = (wallpaperImage?.cropScale ?: 1f).coerceIn(1f, 3f)
+            val cropOffsetX = (wallpaperImage?.cropOffsetX ?: 0f).coerceIn(-1f, 1f)
+            val cropOffsetY = (wallpaperImage?.cropOffsetY ?: 0f).coerceIn(-1f, 1f)
+            val slackX = maxOf(0f, (imageWidth * cropScale - width) * 0.5f)
+            val slackY = maxOf(0f, (imageHeight * cropScale - height) * 0.5f)
 
             // Store current offset, in case of blending two images we will need the last offset
             if (shouldScroll && !isSecondaryDisplay) {
@@ -1481,17 +1609,19 @@ class DarkWallpaperService : WallpaperService() {
                 blendFromOffsetYPixel = -0.5f * (imageHeight - height)
             }
 
-            canvas.withSave {
+            val panX = if (!shouldScroll || isSecondaryDisplay) cropOffsetX * slackX else 0f
+            val panY = cropOffsetY * slackY
 
-                // Zoom in (e.g. in task view)
-                statusZoom = if (hasZoom) {
-                    scale(
-                        1.0f + 0.05f * zoom, 1.0f + 0.05f * zoom,
-                        0.5f * width, 0.5f * height
-                    )
-                    zoom
-                } else {
-                    0f
+            canvas.withSave {
+                if (panX != 0f || panY != 0f) {
+                    translate(panX, panY)
+                }
+
+                // Zoom in (e.g. in task view) + crop scale
+                val totalZoomScale = (if (hasZoom) 1.0f + 0.05f * zoom else 1.0f) * cropScale
+                statusZoom = if (hasZoom) zoom else 0f
+                if (totalZoomScale != 1.0f) {
+                    scale(totalZoomScale, totalZoomScale, 0.5f * width, 0.5f * height)
                 }
 
                 // Apply offset/Scrolling
@@ -1512,11 +1642,9 @@ class DarkWallpaperService : WallpaperService() {
 
             }
 
-            // Turn of zoom if it reached zero
-            if (hasZoom) {
-                if (zoom == 0f) {
-                    hasZoom = false
-                }
+            // Turn off zoom if it reached zero
+            if (hasZoom && zoom == 0f) {
+                hasZoom = false
             }
             return WallpaperStatusLoadedImage()
         }
@@ -1535,10 +1663,12 @@ class DarkWallpaperService : WallpaperService() {
         brightness: Float?,
         contrast: Float?,
         blur: Float?,
+        saturation: Float?,
+        warmth: Float?,
         absolutePath: String,
         orientation: Int = resources.configuration.orientation
     ): String {
         // Intentionally omit $desiredWidth because Lawnchair mutates desiredWidth while scrolling
-        return "$orientation $width $height desiredWidth $desiredHeight $brightness $contrast $blur $absolutePath"
+        return "$orientation $width $height desiredWidth $desiredHeight $brightness $contrast $blur $saturation $warmth $absolutePath"
     }
 }

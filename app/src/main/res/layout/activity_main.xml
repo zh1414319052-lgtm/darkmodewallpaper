@@ -88,6 +88,63 @@
                             android:labelFor="@id/switchAnimateFromLockScreen"
                             android:text="@string/switch_animate_from_lock_screen" />
                     </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:paddingEnd="8dp"
+                            android:text="@string/unlock_anim_style_label" />
+
+                        <Spinner
+                            android:id="@+id/spinnerUnlockAnimStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="44dp"
+                            android:popupBackground="?attr/colorSecondaryVariant" />
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/textUnlockDurationLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:paddingEnd="8dp"
+                            android:text="@string/unlock_anim_duration_label" />
+
+                        <SeekBar
+                            android:id="@+id/seekBarUnlockDuration"
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:max="450"
+                            android:progress="130" />
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switchKeepLockInMemory"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/setting_keep_lock_memory_heading"
+                            app:useMaterialThemeColors="true" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@id/switchKeepLockInMemory"
+                            android:text="@string/setting_keep_lock_memory_heading" />
+                    </TableRow>
                 </TableLayout>
 
 
@@ -532,16 +589,38 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:labelFor="@id/switchTriggerSystem"
+                                    android:layout_gravity="center_vertical"
+                                    android:paddingEnd="8dp"
+                                    android:labelFor="@id/spinnerNightModeTrigger"
                                     android:text="@string/night_mode_trigger" />
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
-                                    android:id="@+id/switchTriggerSystem"
+                                <Spinner
+                                    android:id="@+id/spinnerNightModeTrigger"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:contentDescription="@string/night_mode_trigger_follow_system"
-                                    android:text="@string/night_mode_trigger_follow_system"
-                                    app:useMaterialThemeColors="true" />
+                                    android:minHeight="44dp"
+                                    android:contentDescription="@string/night_mode_trigger"
+                                    android:popupBackground="?attr/colorSecondaryVariant" />
+
+                            </TableRow>
+
+                            <TableRow android:id="@+id/tableRowManualOverride">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center_vertical"
+                                    android:paddingEnd="8dp"
+                                    android:labelFor="@id/spinnerManualOverride"
+                                    android:text="@string/manual_override_label" />
+
+                                <Spinner
+                                    android:id="@+id/spinnerManualOverride"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="44dp"
+                                    android:contentDescription="@string/manual_override_label"
+                                    android:popupBackground="?attr/colorSecondaryVariant" />
 
                             </TableRow>
 
@@ -625,11 +704,301 @@
 
                             </TableRow>
 
+                            <TableRow>
+
+                                <Button
+                                    android:id="@+id/buttonFullscreenPreview"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="start"
+                                    android:layout_span="2"
+                                    android:text="@string/button_fullscreen_preview" />
+
+                            </TableRow>
+
+                            <TableRow>
+
+                                <Button
+                                    android:id="@+id/buttonProfilesBackup"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="start"
+                                    android:layout_span="2"
+                                    android:text="@string/profiles_backup_title" />
+
+                            </TableRow>
+
                         </TableLayout>
+
+                        <!-- Offline Solar / Sunrise-Sunset Panel -->
+                        <LinearLayout
+                            android:id="@+id/layoutSolarTrigger"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/solar_city_label"
+                                android:textStyle="bold" />
+
+                            <Spinner
+                                android:id="@+id/spinnerSolarCity"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="44dp"
+                                android:popupBackground="?attr/colorSecondaryVariant" />
+
+                            <LinearLayout
+                                android:id="@+id/layoutCustomCoords"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <EditText
+                                    android:id="@+id/editTextSolarLat"
+                                    android:layout_width="90dp"
+                                    android:layout_height="wrap_content"
+                                    android:hint="@string/solar_lat_hint"
+                                    android:inputType="numberDecimal|numberSigned" />
+
+                                <EditText
+                                    android:id="@+id/editTextSolarLon"
+                                    android:layout_width="90dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:hint="@string/solar_lon_hint"
+                                    android:inputType="numberDecimal|numberSigned" />
+
+                                <Button
+                                    android:id="@+id/buttonSaveCoords"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="@string/setting_button_apply" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/textSolarTimesSummary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:paddingTop="4dp"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- 4-Period Dynamic Sky Panel (Dawn & Sunset optional custom images) -->
+                        <LinearLayout
+                            android:id="@+id/layoutFourSlotTrigger"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <com.google.android.material.switchmaterial.SwitchMaterial
+                                android:id="@+id/switchFourSlotUseSolar"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/four_slot_use_solar" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:paddingVertical="4dp"
+                                android:text="@string/four_slot_extra_hint"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <Button
+                                    android:id="@+id/buttonSelectDawnImage"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/button_select_dawn_image" />
+
+                                <Button
+                                    android:id="@+id/buttonClearDawnImage"
+                                    style="?android:attr/buttonBarButtonStyle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/slideshow_clear" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/textDawnImageStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <Button
+                                    android:id="@+id/buttonSelectSunsetImage"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/button_select_sunset_image" />
+
+                                <Button
+                                    android:id="@+id/buttonClearSunsetImage"
+                                    style="?android:attr/buttonBarButtonStyle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/slideshow_clear" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/textSunsetImageStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
                     </LinearLayout>
 
                 </HorizontalScrollView>
 
+            </androidx.cardview.widget.CardView>
+
+            <!-- Multi-Image Slideshow & Rotate-on-Unlock Card -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardViewSlideshow"
+                style="@style/CardViewPrimary">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/switchSlideshowEnabled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/slideshow_heading"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutSlideshowControls"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="6dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:paddingEnd="8dp"
+                                android:text="@string/slideshow_interval_label" />
+
+                            <Spinner
+                                android:id="@+id/spinnerSlideshowInterval"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="44dp"
+                                android:popupBackground="?attr/colorSecondaryVariant" />
+                        </LinearLayout>
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switchSlideshowRandom"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/slideshow_random_order" />
+
+                        <TextView
+                            android:id="@+id/textSlideshowDayCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingTop="6dp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/buttonSlideshowDayAdd"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/slideshow_add_images" />
+
+                            <Button
+                                android:id="@+id/buttonSlideshowDayFolder"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="@string/slideshow_import_folder" />
+
+                            <Button
+                                android:id="@+id/buttonSlideshowDayClear"
+                                style="?android:attr/buttonBarButtonStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/slideshow_clear" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/textSlideshowNightCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingTop="6dp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/buttonSlideshowNightAdd"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/slideshow_add_images" />
+
+                            <Button
+                                android:id="@+id/buttonSlideshowNightFolder"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="@string/slideshow_import_folder" />
+
+                            <Button
+                                android:id="@+id/buttonSlideshowNightClear"
+                                style="?android:attr/buttonBarButtonStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/slideshow_clear" />
+                        </LinearLayout>
+
+                        <Button
+                            android:id="@+id/buttonSlideshowNextNow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/slideshow_next_now" />
+                    </LinearLayout>
+                </LinearLayout>
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView style="@style/CardViewPrimary">

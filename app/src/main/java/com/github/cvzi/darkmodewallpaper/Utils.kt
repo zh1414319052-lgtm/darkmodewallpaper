@@ -32,6 +32,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.ImageDecoder
 import android.graphics.Paint
@@ -329,18 +330,47 @@ fun imageChooserIntent(context: Context, label: String): Intent {
 
 
 /**
- * Create color matrix to adjust brightness and contrast
+ * Create color matrix to adjust brightness, contrast, saturation, and eye-care color temperature (warmth).
  */
-fun createColorMatrix(brightness: Float, contrast: Float): ColorMatrixColorFilter {
-    val b = (brightness - contrast) / 2f
-    return ColorMatrixColorFilter(
-        floatArrayOf(
-            contrast, 0f, 0f, 0f, b,
-            0f, contrast, 0f, 0f, b,
-            0f, 0f, contrast, 0f, b,
-            0f, 0f, 0f, 1f, 0f
+fun createColorMatrix(
+    brightness: Float,
+    contrast: Float,
+    saturation: Float = 1f,
+    warmth: Float = 0f
+): ColorMatrixColorFilter {
+    val result = ColorMatrix()
+    if (abs(saturation - 1f) > 0.01f) {
+        val satMatrix = ColorMatrix().apply { setSaturation(saturation.coerceIn(0f, 2f)) }
+        result.postConcat(satMatrix)
+    }
+    if (abs(warmth) > 0.01f) {
+        val w = warmth.coerceIn(-1f, 1f)
+        val rScale = (1f + 0.18f * w).coerceIn(0.6f, 1.35f)
+        val gScale = (1f + 0.04f * w).coerceIn(0.75f, 1.2f)
+        val bScale = (1f - 0.24f * w).coerceIn(0.55f, 1.35f)
+        val warmMatrix = ColorMatrix(
+            floatArrayOf(
+                rScale, 0f, 0f, 0f, 0f,
+                0f, gScale, 0f, 0f, 0f,
+                0f, 0f, bScale, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+            )
         )
-    )
+        result.postConcat(warmMatrix)
+    }
+    if (abs(brightness) > 3f || abs(contrast - 1f) > 0.01f) {
+        val b = (brightness - contrast) / 2f
+        val bcMatrix = ColorMatrix(
+            floatArrayOf(
+                contrast, 0f, 0f, 0f, b,
+                0f, contrast, 0f, 0f, b,
+                0f, 0f, contrast, 0f, b,
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
+        result.postConcat(bcMatrix)
+    }
+    return ColorMatrixColorFilter(result)
 }
 
 
@@ -398,13 +428,21 @@ fun scaleAndAdjustBitmap(
     desiredMinHeight: Int,
     changeBrightness: Float?,
     changeContrast: Float?,
-    blur: Float?
+    blur: Float?,
+    changeSaturation: Float? = null,
+    changeWarmth: Float? = null
 ): ScaledBitmap {
     val brightness = changeBrightness ?: 0f
     val contrast = changeContrast ?: 1f
-    val adjustedBitmap = if (abs(brightness) > 3f || abs(contrast - 1f) > 0.01f) {
+    val saturation = changeSaturation ?: 1f
+    val warmth = changeWarmth ?: 0f
+    val needsColorAdjust = abs(brightness) > 3f ||
+        abs(contrast - 1f) > 0.01f ||
+        abs(saturation - 1f) > 0.01f ||
+        abs(warmth) > 0.01f
+    val adjustedBitmap = if (needsColorAdjust) {
         val paint = Paint().apply {
-            colorFilter = createColorMatrix(brightness, contrast)
+            colorFilter = createColorMatrix(brightness, contrast, saturation, warmth)
         }
         createBitmap(src.width, src.height, src.config ?: Bitmap.Config.ARGB_8888).apply {
             val canvas = Canvas(this)
@@ -413,8 +451,16 @@ fun scaleAndAdjustBitmap(
     } else src
     var scaled =
         scaleBitmap(adjustedBitmap, destWidth, destHeight, desiredMinWidth, desiredMinHeight)
+    if (adjustedBitmap !== src && scaled.bitmap !== adjustedBitmap) {
+        adjustedBitmap.recycle()
+    }
     if (blur != null && blur > 1.0f) {
-        scaled = ScaledBitmap(blur(scaled.bitmap, blur), scaled.isDesiredSize)
+        val prev = scaled.bitmap
+        val blurred = blur(prev, blur)
+        if (blurred !== prev && prev !== src) {
+            prev.recycle()
+        }
+        scaled = ScaledBitmap(blurred, scaled.isDesiredSize)
     }
     return scaled
 }
@@ -1114,11 +1160,16 @@ fun setHtmlText(textView: TextView, htmlString: String): TextView {
 
 class ImageCache {
     val size: Int
-        get() = softImageCache.size + hardImageCache.size
+        get() = softImageCache.size + hardImageCache.size + pinnedImageCache.size
     private var useSoftReferences = true
 
-
     fun clear() {
+        softImageCache.clear()
+        hardImageCache.clear()
+        pinnedImageCache.clear()
+    }
+
+    fun clearNonPinned() {
         softImageCache.clear()
         hardImageCache.clear()
     }
@@ -1129,11 +1180,14 @@ class ImageCache {
     private val hardImageCache: ConcurrentHashMap<String, ScaledBitmapOrDrawable?> =
         ConcurrentHashMap()
 
+    private val pinnedImageCache: ConcurrentHashMap<String, ScaledBitmapOrDrawable> =
+        ConcurrentHashMap()
+
     operator fun get(
         key: String
     ): ScaledBitmapOrDrawable? =
-        hardImageCache.getOrElse(key) {
-            return softImageCache[key]?.get()
+        pinnedImageCache[key] ?: hardImageCache.getOrElse(key) {
+            softImageCache[key]?.get()
         }
 
     operator fun set(key: String, value: ScaledBitmapOrDrawable?) {
@@ -1142,6 +1196,18 @@ class ImageCache {
         } else {
             hardImageCache[key] = value
         }
+    }
+
+    fun setPinned(key: String, value: ScaledBitmapOrDrawable) {
+        // Limit pinned lock-screen entries to 4 to keep memory bounded
+        if (pinnedImageCache.size >= 4 && !pinnedImageCache.containsKey(key)) {
+            pinnedImageCache.clear()
+        }
+        pinnedImageCache[key] = value
+    }
+
+    fun clearPinned() {
+        pinnedImageCache.clear()
     }
 
     fun enableSoftReferences(useSoftReferences: Boolean) {
@@ -1160,6 +1226,6 @@ class ImageCache {
     fun remove(key: String) {
         softImageCache.remove(key)
         hardImageCache.remove(key)
+        pinnedImageCache.remove(key)
     }
-
 }

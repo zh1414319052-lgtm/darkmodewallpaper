@@ -61,14 +61,20 @@ import com.github.cvzi.darkmodewallpaper.AppLanguageHelper
 import com.github.cvzi.darkmodewallpaper.DAY
 import com.github.cvzi.darkmodewallpaper.DarkWallpaperService
 import com.github.cvzi.darkmodewallpaper.DayOrNight
+import com.github.cvzi.darkmodewallpaper.ManualOverrideMode
 import com.github.cvzi.darkmodewallpaper.NIGHT
 import com.github.cvzi.darkmodewallpaper.NightModeTrigger
+import com.github.cvzi.darkmodewallpaper.NightVisualPreset
+import com.github.cvzi.darkmodewallpaper.NightVisualPresets
 import com.github.cvzi.darkmodewallpaper.OnSeekBarProgress
 import com.github.cvzi.darkmodewallpaper.Preferences
 import com.github.cvzi.darkmodewallpaper.R
 import com.github.cvzi.darkmodewallpaper.ScrollingMode
+import com.github.cvzi.darkmodewallpaper.SlideshowManager
+import com.github.cvzi.darkmodewallpaper.SolarCalculator
 import com.github.cvzi.darkmodewallpaper.StaticDayAndNightProvider
 import com.github.cvzi.darkmodewallpaper.StoreFileResult
+import com.github.cvzi.darkmodewallpaper.TimeSlot
 import com.github.cvzi.darkmodewallpaper.applyLiveWallpaper
 import com.github.cvzi.darkmodewallpaper.applySystemBarsPadding
 import com.github.cvzi.darkmodewallpaper.colorChooserDialog
@@ -85,7 +91,6 @@ import com.github.cvzi.darkmodewallpaper.openExternalUrl
 import com.github.cvzi.darkmodewallpaper.safeDismiss
 import com.github.cvzi.darkmodewallpaper.setHtmlText
 import com.github.cvzi.darkmodewallpaper.storeFile
-import com.github.cvzi.darkmodewallpaper.timeIsInTimeRange
 import com.github.cvzi.darkmodewallpaper.toPrettyString
 import com.github.cvzi.darkmodewallpaper.toSizeString
 import com.github.cvzi.darkmodewallpaper.view.PreviewView
@@ -94,6 +99,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.io.File
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.exp
 import kotlin.math.log
@@ -105,6 +111,8 @@ import kotlin.math.max
 open class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
+        private val SLIDESHOW_INTERVAL_MINUTES = intArrayOf(0, 15, 60, 360, 1440)
+        private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
         var originalDesiredWidth = -1
         var originalDesiredHeight = -1
     }
@@ -112,6 +120,9 @@ open class MainActivity : AppCompatActivity() {
     protected lateinit var preferencesGlobal: Preferences
     protected var isLockScreenActivity = false
     protected lateinit var imageProvider: StaticDayAndNightProvider
+    private lateinit var slideshowManager: SlideshowManager
+    private var pendingSlideshowDayOrNight: DayOrNight = DAY
+    private var isSyncingUi = false
 
     protected lateinit var binding: ActivityMainBinding
     private lateinit var previewViewDay: PreviewView
@@ -129,6 +140,10 @@ open class MainActivity : AppCompatActivity() {
     private lateinit var startForPickNightHomeScreenFile: ActivityResultLauncher<Intent>
     private lateinit var startForPickDayLockScreenFile: ActivityResultLauncher<Intent>
     private lateinit var startForPickNightLockScreenFile: ActivityResultLauncher<Intent>
+    private lateinit var startForPickDawnFile: ActivityResultLauncher<Intent>
+    private lateinit var startForPickSunsetFile: ActivityResultLauncher<Intent>
+    private lateinit var startForSlideshowMultiImages: ActivityResultLauncher<Array<String>>
+    private lateinit var startForSlideshowFolder: ActivityResultLauncher<Uri?>
     private lateinit var startForStoragePermission: ActivityResultLauncher<String>
 
     private var importFileThread: Thread? = null
@@ -166,6 +181,7 @@ open class MainActivity : AppCompatActivity() {
         StaticDayAndNightProvider(this).moveFilesToDeviceProtectedStorage()
 
         imageProvider = StaticDayAndNightProvider(this)
+        slideshowManager = SlideshowManager(this)
 
         startForPickDayHomeScreenFile = registerForActivityResult(
             dayOrNight = DAY, isLockScreen = false
@@ -179,6 +195,22 @@ open class MainActivity : AppCompatActivity() {
         startForPickNightLockScreenFile = registerForActivityResult(
             dayOrNight = NIGHT, isLockScreen = true
         )
+        startForPickDawnFile = registerForExtraSlotResult(TimeSlot.DAWN)
+        startForPickSunsetFile = registerForExtraSlotResult(TimeSlot.SUNSET)
+        startForSlideshowMultiImages = registerForActivityResult(
+            ActivityResultContracts.OpenMultipleDocuments()
+        ) { uris ->
+            if (uris.isNotEmpty()) {
+                importSlideshowUris(uris, pendingSlideshowDayOrNight)
+            }
+        }
+        startForSlideshowFolder = registerForActivityResult(
+            ActivityResultContracts.OpenDocumentTree()
+        ) { treeUri ->
+            if (treeUri != null) {
+                importSlideshowFolder(treeUri, pendingSlideshowDayOrNight)
+            }
+        }
         startForStoragePermission = registerForActivityResult(
             RequestPermission()
         ) { isGranted: Boolean ->
@@ -233,6 +265,18 @@ open class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, MoreSettingsActivity::class.java))
         }
 
+        binding.buttonFullscreenPreview.setOnClickListener {
+            startActivity(
+                Intent(this, FullscreenPreviewActivity::class.java).apply {
+                    putExtra(FullscreenPreviewActivity.EXTRA_INITIAL_LOCK_SCREEN, isLockScreenActivity)
+                }
+            )
+        }
+
+        binding.buttonProfilesBackup.setOnClickListener {
+            startActivity(Intent(this, ProfilesBackupActivity::class.java))
+        }
+
         binding.buttonApplyWallpaper.setOnClickListener {
             var c = 1
             // Always preview Home Screen
@@ -265,6 +309,7 @@ open class MainActivity : AppCompatActivity() {
 
         binding.switchColorDay.isChecked = imageProvider.getUseColor(DAY, isLockScreenActivity)
         binding.switchColorDay.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
             imageProvider.setUseColor(DAY, isLockScreenActivity, isChecked)
             previewViewDay.color =
                 if (isChecked) imageProvider.getColor(DAY, isLockScreenActivity) else 0
@@ -277,6 +322,7 @@ open class MainActivity : AppCompatActivity() {
 
         binding.switchColorNight.isChecked = imageProvider.getUseColor(NIGHT, isLockScreenActivity)
         binding.switchColorNight.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
             imageProvider.setUseColor(NIGHT, isLockScreenActivity, isChecked)
             previewViewNight.color =
                 if (isChecked) imageProvider.getColor(NIGHT, isLockScreenActivity) else 0
@@ -290,6 +336,7 @@ open class MainActivity : AppCompatActivity() {
         binding.switchColorOnlyDay.isChecked =
             imageProvider.getUseColorOnly(DAY, isLockScreenActivity)
         binding.switchColorOnlyDay.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
             imageProvider.setUseColorOnly(DAY, isLockScreenActivity, isChecked)
             if (isChecked) {
                 imageProvider.setUseColor(DAY, isLockScreenActivity, true)
@@ -303,6 +350,7 @@ open class MainActivity : AppCompatActivity() {
         binding.switchColorOnlyNight.isChecked =
             imageProvider.getUseColorOnly(NIGHT, isLockScreenActivity)
         binding.switchColorOnlyNight.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
             imageProvider.setUseColorOnly(NIGHT, isLockScreenActivity, isChecked)
             if (isChecked) {
                 imageProvider.setUseColor(NIGHT, isLockScreenActivity, true)
@@ -345,6 +393,7 @@ open class MainActivity : AppCompatActivity() {
         binding.switchWallpaperReuseDay.isChecked =
             !imageProvider.getUseNightWallpaper(isLockScreenActivity)
         binding.switchWallpaperReuseDay.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
             imageProvider.setUseNightWallpaper(isLockScreenActivity, !isChecked)
             previewViewNight.file = currentNightFile()
             binding.buttonSelectFileNight.isEnabled = !isChecked
@@ -391,39 +440,18 @@ open class MainActivity : AppCompatActivity() {
         }
 
 
-        previewViewDay.apply {
-            color =
-                if (imageProvider.getUseColor(DAY, isLockScreenActivity)) imageProvider.getColor(
-                    DAY, isLockScreenActivity
-                ) else 0
-            brightness = imageProvider.getBrightness(DAY, isLockScreenActivity)
-            contrast = imageProvider.getContrast(DAY, isLockScreenActivity)
-            blur = imageProvider.getBlur(DAY, isLockScreenActivity) / previewScale
-            file = currentDayFile()
-            setOnClickListener {
-                openAdvancedDialog(DAY)
-            }
+        previewViewDay.setOnClickListener {
+            openAdvancedDialog(DAY)
         }
-        previewViewNight.apply {
-            color = if (imageProvider.getUseColor(
-                    NIGHT, isLockScreenActivity
-                )
-            ) imageProvider.getColor(NIGHT, isLockScreenActivity) else 0
-            brightness = imageProvider.getBrightness(NIGHT, isLockScreenActivity)
-            contrast = imageProvider.getContrast(NIGHT, isLockScreenActivity)
-            blur = imageProvider.getBlur(NIGHT, isLockScreenActivity) / previewScale
-            file = currentNightFile()
-            setOnClickListener {
-                openAdvancedDialog(NIGHT)
-            }
+        previewViewNight.setOnClickListener {
+            openAdvancedDialog(NIGHT)
         }
+        refreshPreviewsFromPreferences()
 
-        binding.switchTriggerSystem.isChecked =
-            preferencesGlobal.nightModeTrigger == NightModeTrigger.SYSTEM
-        binding.switchTriggerSystem.setOnCheckedChangeListener { _, isChecked ->
-            onTriggerModeChanged(isChecked)
-        }
-        onTriggerModeChanged(binding.switchTriggerSystem.isChecked)
+        setupTriggerControls()
+        setupSolarControls()
+        setupFourSlotControls()
+        setupSlideshowControls()
 
         binding.textViewStartTime.setOnClickListener {
             createTimePicker(
@@ -452,6 +480,7 @@ open class MainActivity : AppCompatActivity() {
         }
         binding.switchZoomEnabled.isChecked = preferencesGlobal.zoomEnabled
         binding.switchZoomEnabled.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
             preferencesGlobal.zoomEnabled = isChecked
         }
 
@@ -543,17 +572,447 @@ open class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun onTriggerModeChanged(isChecked: Boolean) {
-        if (isChecked) {
-            binding.tableRowTimeRangeTrigger.visibility = View.GONE
-            preferencesGlobal.nightModeTrigger = NightModeTrigger.SYSTEM
-            binding.switchTriggerSystem.setText(R.string.night_mode_trigger_follow_system)
-        } else {
-            binding.tableRowTimeRangeTrigger.visibility = View.VISIBLE
-            preferencesGlobal.nightModeTrigger = NightModeTrigger.TIMERANGE
-            binding.switchTriggerSystem.setText(R.string.night_mode_trigger_time_range)
+    private fun refreshPreviewsFromPreferences() {
+        previewViewDay.apply {
+            color = if (imageProvider.getUseColor(DAY, isLockScreenActivity)) {
+                imageProvider.getColor(DAY, isLockScreenActivity)
+            } else 0
+            brightness = imageProvider.getBrightness(DAY, isLockScreenActivity)
+            contrast = imageProvider.getContrast(DAY, isLockScreenActivity)
+            saturation = imageProvider.getSaturation(DAY, isLockScreenActivity)
+            warmth = imageProvider.getWarmth(DAY, isLockScreenActivity)
+            blur = imageProvider.getBlur(DAY, isLockScreenActivity) / previewScale
+            cropOffsetX = imageProvider.getCropOffsetX(DAY, isLockScreenActivity)
+            cropOffsetY = imageProvider.getCropOffsetY(DAY, isLockScreenActivity)
+            cropScale = imageProvider.getCropScale(DAY, isLockScreenActivity)
+            file = currentDayFile()
         }
-        DarkWallpaperService.updateNightMode()
+        previewViewNight.apply {
+            color = if (imageProvider.getUseColor(NIGHT, isLockScreenActivity)) {
+                imageProvider.getColor(NIGHT, isLockScreenActivity)
+            } else 0
+            brightness = imageProvider.getBrightness(NIGHT, isLockScreenActivity)
+            contrast = imageProvider.getContrast(NIGHT, isLockScreenActivity)
+            saturation = imageProvider.getSaturation(NIGHT, isLockScreenActivity)
+            warmth = imageProvider.getWarmth(NIGHT, isLockScreenActivity)
+            blur = imageProvider.getBlur(NIGHT, isLockScreenActivity) / previewScale
+            cropOffsetX = imageProvider.getCropOffsetX(NIGHT, isLockScreenActivity)
+            cropOffsetY = imageProvider.getCropOffsetY(NIGHT, isLockScreenActivity)
+            cropScale = imageProvider.getCropScale(NIGHT, isLockScreenActivity)
+            file = currentNightFile()
+        }
+    }
+
+    private fun setupTriggerControls() {
+        ArrayAdapter.createFromResource(
+            this, R.array.night_mode_trigger_values, android.R.layout.simple_spinner_item
+        ).also { adapter ->
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.spinnerNightModeTrigger.adapter = adapter
+            binding.spinnerNightModeTrigger.setSelection(preferencesGlobal.nightModeTrigger.ordinal, false)
+            binding.spinnerNightModeTrigger.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                    if (isSyncingUi) return
+                    val next = NightModeTrigger.entries.getOrElse(pos) { NightModeTrigger.SYSTEM }
+                    if (preferencesGlobal.nightModeTrigger != next) {
+                        preferencesGlobal.nightModeTrigger = next
+                        DarkWallpaperService.updateNightMode()
+                    }
+                    updateTriggerPanelsVisibility()
+                    updateActiveSlotLabel()
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>) {}
+            }
+        }
+
+        ArrayAdapter.createFromResource(
+            this, R.array.manual_override_values, android.R.layout.simple_spinner_item
+        ).also { adapter ->
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.spinnerManualOverride.adapter = adapter
+            binding.spinnerManualOverride.setSelection(preferencesGlobal.manualOverrideMode.ordinal, false)
+            binding.spinnerManualOverride.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                    if (isSyncingUi) return
+                    val next = ManualOverrideMode.entries.getOrElse(pos) { ManualOverrideMode.AUTO }
+                    if (preferencesGlobal.manualOverrideMode != next) {
+                        preferencesGlobal.manualOverrideMode = next
+                        DarkWallpaperService.updateNightMode()
+                        updateActiveSlotLabel()
+                    }
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>) {}
+            }
+        }
+        updateTriggerPanelsVisibility()
+    }
+
+    private fun updateTriggerPanelsVisibility() {
+        val trigger = preferencesGlobal.nightModeTrigger
+        binding.tableRowTimeRangeTrigger.visibility =
+            if (trigger == NightModeTrigger.TIMERANGE) View.VISIBLE else View.GONE
+        binding.layoutSolarTrigger.visibility =
+            if (trigger == NightModeTrigger.SOLAR || (trigger == NightModeTrigger.FOUR_SLOT && preferencesGlobal.fourSlotUseSolar)) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
+        binding.layoutFourSlotTrigger.visibility =
+            if (trigger == NightModeTrigger.FOUR_SLOT) View.VISIBLE else View.GONE
+        if (binding.layoutSolarTrigger.isVisible) {
+            updateSolarTimesSummary()
+        }
+        if (binding.layoutFourSlotTrigger.isVisible) {
+            updateExtraSlotStatuses()
+        }
+    }
+
+    private fun setupSolarControls() {
+        val cityNames = SolarCalculator.PRESET_CITIES.map { getString(it.nameRes) }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, cityNames).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        binding.spinnerSolarCity.adapter = adapter
+        val initIdx = SolarCalculator.PRESET_CITIES.indexOfFirst { it.id == preferencesGlobal.solarCityId }
+            .takeIf { it >= 0 } ?: 0
+        binding.spinnerSolarCity.setSelection(initIdx, false)
+        binding.layoutCustomCoords.isVisible = SolarCalculator.PRESET_CITIES[initIdx].id == "custom"
+        binding.editTextSolarLat.setText(String.format(Locale.US, "%.4f", preferencesGlobal.solarLatitude))
+        binding.editTextSolarLon.setText(String.format(Locale.US, "%.4f", preferencesGlobal.solarLongitude))
+
+        binding.spinnerSolarCity.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                if (isSyncingUi) return
+                val city = SolarCalculator.PRESET_CITIES.getOrElse(pos) { SolarCalculator.PRESET_CITIES.first() }
+                val changed = preferencesGlobal.solarCityId != city.id
+                preferencesGlobal.solarCityId = city.id
+                binding.layoutCustomCoords.isVisible = city.id == "custom"
+                if (city.id != "custom") {
+                    preferencesGlobal.solarLatitude = city.latitude
+                    preferencesGlobal.solarLongitude = city.longitude
+                    binding.editTextSolarLat.setText(String.format(Locale.US, "%.4f", city.latitude))
+                    binding.editTextSolarLon.setText(String.format(Locale.US, "%.4f", city.longitude))
+                    if (changed) {
+                        DarkWallpaperService.updateNightMode()
+                    }
+                }
+                updateSolarTimesSummary()
+                updateActiveSlotLabel()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+
+        binding.buttonSaveCoords.setOnClickListener {
+            val lat = binding.editTextSolarLat.text.toString().trim().toDoubleOrNull()
+            val lon = binding.editTextSolarLon.text.toString().trim().toDoubleOrNull()
+            if (lat == null || lon == null || lat !in -89.9..89.9 || lon !in -180.0..180.0) {
+                Toast.makeText(this, R.string.solar_coords_invalid, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            preferencesGlobal.solarCityId = "custom"
+            preferencesGlobal.solarLatitude = lat
+            preferencesGlobal.solarLongitude = lon
+            updateSolarTimesSummary()
+            DarkWallpaperService.updateNightMode()
+            updateActiveSlotLabel()
+            Toast.makeText(this, R.string.solar_coords_saved, Toast.LENGTH_SHORT).show()
+        }
+        updateSolarTimesSummary()
+    }
+
+    private fun updateSolarTimesSummary() {
+        val times = SolarCalculator.calculate(preferencesGlobal.solarLatitude, preferencesGlobal.solarLongitude)
+        binding.textSolarTimesSummary.text = getString(
+            R.string.solar_times_summary,
+            times.sunrise.format(TIME_FMT),
+            times.sunset.format(TIME_FMT)
+        )
+    }
+
+    private fun setupFourSlotControls() {
+        binding.switchFourSlotUseSolar.isChecked = preferencesGlobal.fourSlotUseSolar
+        binding.switchFourSlotUseSolar.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
+            preferencesGlobal.fourSlotUseSolar = isChecked
+            updateTriggerPanelsVisibility()
+            DarkWallpaperService.updateNightMode()
+            updateActiveSlotLabel()
+        }
+        binding.buttonSelectDawnImage.setOnClickListener {
+            startForPickDawnFile.launch(imagePickIntent(this))
+        }
+        binding.buttonClearDawnImage.setOnClickListener {
+            imageProvider.clearExtraSlotFile(TimeSlot.DAWN, isLockScreenActivity)
+            updateExtraSlotStatuses()
+            DarkWallpaperService.invalidate(forceReload = true)
+        }
+        binding.buttonSelectSunsetImage.setOnClickListener {
+            startForPickSunsetFile.launch(imagePickIntent(this))
+        }
+        binding.buttonClearSunsetImage.setOnClickListener {
+            imageProvider.clearExtraSlotFile(TimeSlot.SUNSET, isLockScreenActivity)
+            updateExtraSlotStatuses()
+            DarkWallpaperService.invalidate(forceReload = true)
+        }
+        updateExtraSlotStatuses()
+    }
+
+    private fun updateExtraSlotStatuses() {
+        val dawnExists = imageProvider.extraSlotFileLocation(TimeSlot.DAWN, isLockScreenActivity).exists()
+        val sunsetExists = imageProvider.extraSlotFileLocation(TimeSlot.SUNSET, isLockScreenActivity).exists()
+        binding.textDawnImageStatus.setText(
+            if (dawnExists) R.string.slot_image_custom_set else R.string.slot_image_auto_fallback
+        )
+        binding.textSunsetImageStatus.setText(
+            if (sunsetExists) R.string.slot_image_custom_set else R.string.slot_image_auto_fallback
+        )
+    }
+
+    private fun registerForExtraSlotResult(slot: TimeSlot): ActivityResultLauncher<Intent> {
+        return registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val uri = result.data?.data ?: return@registerForActivityResult
+                saveExtraSlotFileFromUri(uri, slot)
+            }
+        }
+    }
+
+    private fun saveExtraSlotFileFromUri(uri: Uri, slot: TimeSlot) {
+        val wallpaperManager = WallpaperManager.getInstance(this)
+        val desiredMax = max(wallpaperManager.desiredMinimumWidth, wallpaperManager.desiredMinimumHeight)
+        val tmpFile = imageProvider.extraSlotFileLocation(slot, isLockScreenActivity, isAnimated = false).run {
+            File(parent, "${nameWithoutExtension}.tmp")
+        }
+        val progressDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.image_file_import_loading_title)
+            .setView(ProgressBar(this))
+            .setCancelable(false)
+            .show()
+        Thread({
+            var res: StoreFileResult? = null
+            try {
+                contentResolver.openInputStream(uri)?.use { ifs ->
+                    res = storeFile(tmpFile, ifs, desiredMax)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error storing extra slot file for $slot", e)
+            }
+            runOnUiThread {
+                progressDialog.safeDismiss()
+                if (res?.success == true && tmpFile.exists()) {
+                    imageProvider.setNewExtraSlotFile(slot, isLockScreenActivity, res?.isAnimated == true, tmpFile)
+                    updateExtraSlotStatuses()
+                    DarkWallpaperService.invalidate(forceReload = true)
+                    Toast.makeText(
+                        this,
+                        getString(R.string.image_file_import_success, slot.name.lowercase(Locale.ROOT)),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    tmpFile.delete()
+                    Toast.makeText(this, R.string.image_file_import_error, Toast.LENGTH_LONG).show()
+                }
+            }
+        }, "saveExtraSlotFile").start()
+    }
+
+    private fun setupSlideshowControls() {
+        binding.switchSlideshowEnabled.isChecked = preferencesGlobal.slideshowEnabled
+        binding.layoutSlideshowControls.isVisible = preferencesGlobal.slideshowEnabled
+        binding.switchSlideshowEnabled.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
+            preferencesGlobal.slideshowEnabled = isChecked
+            binding.layoutSlideshowControls.isVisible = isChecked
+            previewViewDay.file = currentDayFile()
+            previewViewNight.file = currentNightFile()
+            DarkWallpaperService.invalidate(forceReload = true)
+        }
+
+        ArrayAdapter.createFromResource(
+            this, R.array.slideshow_interval_values, android.R.layout.simple_spinner_item
+        ).also { adapter ->
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.spinnerSlideshowInterval.adapter = adapter
+            val currentIdx = SLIDESHOW_INTERVAL_MINUTES.indexOf(preferencesGlobal.slideshowIntervalMinutes)
+                .takeIf { it >= 0 } ?: 0
+            binding.spinnerSlideshowInterval.setSelection(currentIdx, false)
+            binding.spinnerSlideshowInterval.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                    if (isSyncingUi) return
+                    val minutes = SLIDESHOW_INTERVAL_MINUTES.getOrElse(pos) { 0 }
+                    preferencesGlobal.slideshowIntervalMinutes = minutes
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>) {}
+            }
+        }
+
+        binding.switchSlideshowRandom.isChecked = preferencesGlobal.slideshowRandomOrder
+        binding.switchSlideshowRandom.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
+            preferencesGlobal.slideshowRandomOrder = isChecked
+        }
+
+        binding.buttonSlideshowDayAdd.setOnClickListener {
+            pendingSlideshowDayOrNight = DAY
+            startForSlideshowMultiImages.launch(arrayOf("image/*"))
+        }
+        binding.buttonSlideshowDayFolder.setOnClickListener {
+            pendingSlideshowDayOrNight = DAY
+            startForSlideshowFolder.launch(null)
+        }
+        binding.buttonSlideshowDayClear.setOnClickListener {
+            slideshowManager.clearSlot(DAY, isLockScreenActivity)
+            updateSlideshowCounts()
+            previewViewDay.file = currentDayFile()
+            previewViewNight.file = currentNightFile()
+            DarkWallpaperService.invalidate(forceReload = true)
+        }
+
+        binding.buttonSlideshowNightAdd.setOnClickListener {
+            pendingSlideshowDayOrNight = NIGHT
+            startForSlideshowMultiImages.launch(arrayOf("image/*"))
+        }
+        binding.buttonSlideshowNightFolder.setOnClickListener {
+            pendingSlideshowDayOrNight = NIGHT
+            startForSlideshowFolder.launch(null)
+        }
+        binding.buttonSlideshowNightClear.setOnClickListener {
+            slideshowManager.clearSlot(NIGHT, isLockScreenActivity)
+            updateSlideshowCounts()
+            previewViewNight.file = currentNightFile()
+            DarkWallpaperService.invalidate(forceReload = true)
+        }
+
+        binding.buttonSlideshowNextNow.setOnClickListener {
+            val advanced = DarkWallpaperService.nextSlideshowWallpaper(this)
+            if (advanced) {
+                previewViewDay.file = currentDayFile()
+                previewViewNight.file = currentNightFile()
+            } else {
+                Toast.makeText(this, R.string.slideshow_next_empty, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        updateSlideshowCounts()
+    }
+
+    private fun updateSlideshowCounts() {
+        val dayCount = slideshowManager.count(DAY, isLockScreenActivity)
+        val nightCount = slideshowManager.count(NIGHT, isLockScreenActivity)
+        binding.textSlideshowDayCount.text = getString(R.string.slideshow_day_count, dayCount)
+        binding.textSlideshowNightCount.text = getString(R.string.slideshow_night_count, nightCount)
+    }
+
+    private fun importSlideshowUris(uris: List<Uri>, dayOrNight: DayOrNight) {
+        val wallpaperManager = WallpaperManager.getInstance(this)
+        val desiredMax = max(wallpaperManager.desiredMinimumWidth, wallpaperManager.desiredMinimumHeight)
+        val progressDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.image_file_import_loading_title)
+            .setView(ProgressBar(this))
+            .setCancelable(false)
+            .show()
+        Thread({
+            val count = slideshowManager.addImagesFromUris(uris, dayOrNight, isLockScreenActivity, desiredMax)
+            runOnUiThread {
+                progressDialog.safeDismiss()
+                if (count > 0) {
+                    if (!preferencesGlobal.slideshowEnabled) {
+                        preferencesGlobal.slideshowEnabled = true
+                        binding.switchSlideshowEnabled.isChecked = true
+                        binding.layoutSlideshowControls.isVisible = true
+                    }
+                    updateSlideshowCounts()
+                    previewViewDay.file = currentDayFile()
+                    previewViewNight.file = currentNightFile()
+                    DarkWallpaperService.invalidate(forceReload = true)
+                    Toast.makeText(this, getString(R.string.slideshow_imported_count, count), Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, R.string.slideshow_import_empty, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }, "importSlideshowUris").start()
+    }
+
+    private fun importSlideshowFolder(treeUri: Uri, dayOrNight: DayOrNight) {
+        val wallpaperManager = WallpaperManager.getInstance(this)
+        val desiredMax = max(wallpaperManager.desiredMinimumWidth, wallpaperManager.desiredMinimumHeight)
+        val progressDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.image_file_import_loading_title)
+            .setView(ProgressBar(this))
+            .setCancelable(false)
+            .show()
+        Thread({
+            val count = slideshowManager.addImagesFromTreeUri(treeUri, dayOrNight, isLockScreenActivity, desiredMax)
+            runOnUiThread {
+                progressDialog.safeDismiss()
+                if (count > 0) {
+                    if (!preferencesGlobal.slideshowEnabled) {
+                        preferencesGlobal.slideshowEnabled = true
+                        binding.switchSlideshowEnabled.isChecked = true
+                        binding.layoutSlideshowControls.isVisible = true
+                    }
+                    updateSlideshowCounts()
+                    previewViewDay.file = currentDayFile()
+                    previewViewNight.file = currentNightFile()
+                    DarkWallpaperService.invalidate(forceReload = true)
+                    Toast.makeText(this, getString(R.string.slideshow_imported_count, count), Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, R.string.slideshow_import_empty, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }, "importSlideshowFolder").start()
+    }
+
+    private fun syncUiFromPreferences() {
+        isSyncingUi = true
+        try {
+            binding.switchColorDay.isChecked = imageProvider.getUseColor(DAY, isLockScreenActivity)
+            binding.switchColorNight.isChecked = imageProvider.getUseColor(NIGHT, isLockScreenActivity)
+            binding.switchColorOnlyDay.isChecked = imageProvider.getUseColorOnly(DAY, isLockScreenActivity)
+            binding.switchColorOnlyNight.isChecked = imageProvider.getUseColorOnly(NIGHT, isLockScreenActivity)
+            val useNightWp = imageProvider.getUseNightWallpaper(isLockScreenActivity)
+            binding.switchWallpaperReuseDay.isChecked = !useNightWp
+            binding.buttonSelectFileNight.isEnabled = useNightWp
+            binding.imageButtonColorDay.setColorFilter(imageProvider.getColor(DAY, isLockScreenActivity))
+            binding.imageButtonColorNight.setColorFilter(imageProvider.getColor(NIGHT, isLockScreenActivity))
+            binding.switchZoomEnabled.isChecked = preferencesGlobal.zoomEnabled
+
+            binding.spinnerNightModeTrigger.setSelection(preferencesGlobal.nightModeTrigger.ordinal, false)
+            binding.spinnerManualOverride.setSelection(preferencesGlobal.manualOverrideMode.ordinal, false)
+            loadTimeRange()
+
+            val cityIdx = SolarCalculator.PRESET_CITIES.indexOfFirst { it.id == preferencesGlobal.solarCityId }
+                .takeIf { it >= 0 } ?: 0
+            binding.spinnerSolarCity.setSelection(cityIdx, false)
+            binding.layoutCustomCoords.isVisible = SolarCalculator.PRESET_CITIES[cityIdx].id == "custom"
+            binding.editTextSolarLat.setText(String.format(Locale.US, "%.4f", preferencesGlobal.solarLatitude))
+            binding.editTextSolarLon.setText(String.format(Locale.US, "%.4f", preferencesGlobal.solarLongitude))
+            binding.switchFourSlotUseSolar.isChecked = preferencesGlobal.fourSlotUseSolar
+            updateTriggerPanelsVisibility()
+
+            binding.switchSlideshowEnabled.isChecked = preferencesGlobal.slideshowEnabled
+            binding.layoutSlideshowControls.isVisible = preferencesGlobal.slideshowEnabled
+            val intervalIdx = SLIDESHOW_INTERVAL_MINUTES.indexOf(preferencesGlobal.slideshowIntervalMinutes)
+                .takeIf { it >= 0 } ?: 0
+            binding.spinnerSlideshowInterval.setSelection(intervalIdx, false)
+            binding.switchSlideshowRandom.isChecked = preferencesGlobal.slideshowRandomOrder
+            updateSlideshowCounts()
+
+            if (!isLockScreenActivity) {
+                scrollingModeSpinnerDay.setSelection(imageProvider.getScrollingMode(DAY).ordinal, false)
+                scrollingModeSpinnerNight.setSelection(imageProvider.getScrollingMode(NIGHT).ordinal, false)
+            }
+
+            if (previewViewLayoutIndex < 0) {
+                refreshPreviewsFromPreferences()
+            }
+        } finally {
+            isSyncingUi = false
+        }
     }
 
     private fun saveTimeRange() {
@@ -877,27 +1336,37 @@ open class MainActivity : AppCompatActivity() {
     ) {
         var shownHintBlurNotAvailable = false
         openAdvancedLayout(
-            previewView,
-            imageProvider.getColor(isDayOrNight, isLockScreenActivity),
-            imageProvider.getContrast(isDayOrNight, isLockScreenActivity),
-            imageProvider.getBrightness(isDayOrNight, isLockScreenActivity),
-            imageProvider.getBlur(isDayOrNight, isLockScreenActivity),
-            { color ->
+            previewView = previewView,
+            initColor = imageProvider.getColor(isDayOrNight, isLockScreenActivity),
+            initContrast = imageProvider.getContrast(isDayOrNight, isLockScreenActivity),
+            initBrightness = imageProvider.getBrightness(isDayOrNight, isLockScreenActivity),
+            initSaturation = imageProvider.getSaturation(isDayOrNight, isLockScreenActivity),
+            initWarmth = imageProvider.getWarmth(isDayOrNight, isLockScreenActivity),
+            initBlur = imageProvider.getBlur(isDayOrNight, isLockScreenActivity),
+            onColorPick = { color ->
                 imageProvider.setColor(isDayOrNight, isLockScreenActivity, color)
                 imageProvider.setUseColor(isDayOrNight, isLockScreenActivity, true)
                 switchColor.isChecked = true
                 previewView.color = color
                 DarkWallpaperService.invalidate()
             },
-            { contrast ->
+            onContrastChanged = { contrast ->
                 previewView.contrast = contrast
                 imageProvider.setContrast(isDayOrNight, isLockScreenActivity, contrast)
             },
-            { brightness ->
+            onBrightnessChanged = { brightness ->
                 previewView.brightness = brightness
                 imageProvider.setBrightness(isDayOrNight, isLockScreenActivity, brightness)
             },
-            { blur ->
+            onSaturationChanged = { saturation ->
+                previewView.saturation = saturation
+                imageProvider.setSaturation(isDayOrNight, isLockScreenActivity, saturation)
+            },
+            onWarmthChanged = { warmth ->
+                previewView.warmth = warmth
+                imageProvider.setWarmth(isDayOrNight, isLockScreenActivity, warmth)
+            },
+            onBlurChanged = { blur ->
                 previewView.blur = blur / previewScale
                 imageProvider.setBlur(isDayOrNight, isLockScreenActivity, blur)
                 if (!shownHintBlurNotAvailable && imageProvider.isAnimated(
@@ -909,7 +1378,11 @@ open class MainActivity : AppCompatActivity() {
                         this, getString(R.string.blur_unavailable_in_animations), Toast.LENGTH_LONG
                     ).show()
                 }
-            })
+            },
+            onCropChanged = { ox, oy, sc ->
+                imageProvider.setCrop(isDayOrNight, isLockScreenActivity, ox, oy, sc)
+            }
+        )
     }
 
     private fun openAdvancedLayoutDay() {
@@ -925,11 +1398,16 @@ open class MainActivity : AppCompatActivity() {
         initColor: Int,
         initContrast: Float,
         initBrightness: Float,
+        initSaturation: Float,
+        initWarmth: Float,
         initBlur: Float,
         onColorPick: (color: Int) -> Unit,
         onContrastChanged: (value: Float) -> Unit,
         onBrightnessChanged: (value: Float) -> Unit,
+        onSaturationChanged: (value: Float) -> Unit,
+        onWarmthChanged: (value: Float) -> Unit,
         onBlurChanged: (value: Float) -> Unit,
+        onCropChanged: (offsetX: Float, offsetY: Float, scale: Float) -> Unit,
     ) {
         val layoutAdvanced = findViewById<ViewGroup?>(R.id.layoutAdvanced)
         if (previewViewLayoutIndex >= 0 && layoutAdvanced != null) {
@@ -959,6 +1437,8 @@ open class MainActivity : AppCompatActivity() {
         linearLayout.removeView(previewView)
         parent.addView(previewView, index)
         previewView.tag = "previewView"
+        previewView.interactiveFramingEnabled = true
+        previewView.onCropChanged = onCropChanged
 
         layoutAdvancedBinding.colorPickerAdvanced.apply {
             color = initColor
@@ -972,7 +1452,7 @@ open class MainActivity : AppCompatActivity() {
         layoutAdvancedBinding.seekBarContrast.apply {
             rotation = 0.5f
             max = 1000
-            progress = (342.0 * (exp(initContrast - 0.1) - 1.0)).toInt()
+            progress = (342.0 * (exp(initContrast - 0.1) - 1.0)).toInt().coerceIn(0, 1000)
             setOnSeekBarChangeListener(OnSeekBarProgress { progress ->
                 val v = 0.1f + log(1.0 + progress / 342.0, Math.E).toFloat()
                 onContrastChanged(v)
@@ -982,13 +1462,30 @@ open class MainActivity : AppCompatActivity() {
         layoutAdvancedBinding.seekBarBrightness.apply {
             rotation = 0.5f
             max = 1000
-            progress = (1.97 * initBrightness + 500).toInt()
+            progress = (1.97 * initBrightness + 500).toInt().coerceIn(0, 1000)
             setOnSeekBarChangeListener(OnSeekBarProgress { progress ->
                 val v = (progress - 500f) / 1.97f
                 onBrightnessChanged(v)
             })
         }
 
+        layoutAdvancedBinding.seekBarSaturation.apply {
+            rotation = 0.5f
+            max = 1000
+            progress = (initSaturation * 500f).toInt().coerceIn(0, 1000)
+            setOnSeekBarChangeListener(OnSeekBarProgress { progress ->
+                onSaturationChanged(progress / 500f)
+            })
+        }
+
+        layoutAdvancedBinding.seekBarWarmth.apply {
+            rotation = 0.5f
+            max = 1000
+            progress = ((initWarmth + 1f) * 500f).toInt().coerceIn(0, 1000)
+            setOnSeekBarChangeListener(OnSeekBarProgress { progress ->
+                onWarmthChanged(progress / 500f - 1f)
+            })
+        }
 
         layoutAdvancedBinding.seekBarBlur.rotation = 0.5f
         layoutAdvancedBinding.seekBarBlur.max = 1000
@@ -997,7 +1494,7 @@ open class MainActivity : AppCompatActivity() {
         layoutAdvancedBinding.seekBarBlur.progress = if (initBlur <= 1f) {
             0
         } else {
-            (1000f / 106f * (initBlur.coerceIn(0f, 100f) + 5f)).toInt()
+            (1000f / 106f * (initBlur.coerceIn(0f, 100f) + 5f)).toInt().coerceIn(0, 1000)
         }
         layoutAdvancedBinding.seekBarBlur.setOnSeekBarChangeListener(OnSeekBarProgress { progress ->
             val v = (progress * 106f / 1000f - 5f).coerceIn(0f, 100f)
@@ -1009,10 +1506,39 @@ open class MainActivity : AppCompatActivity() {
             }
         })
 
+        fun applyPreset(preset: NightVisualPreset) {
+            layoutAdvancedBinding.seekBarBrightness.progress =
+                (1.97 * preset.brightness + 500).toInt().coerceIn(0, 1000)
+            layoutAdvancedBinding.seekBarContrast.progress =
+                (342.0 * (exp(preset.contrast - 0.1) - 1.0)).toInt().coerceIn(0, 1000)
+            layoutAdvancedBinding.seekBarSaturation.progress =
+                (preset.saturation * 500f).toInt().coerceIn(0, 1000)
+            layoutAdvancedBinding.seekBarWarmth.progress =
+                ((preset.warmth + 1f) * 500f).toInt().coerceIn(0, 1000)
+            layoutAdvancedBinding.seekBarBlur.progress = if (preset.blur <= 1f) {
+                0
+            } else {
+                (1000f / 106f * (preset.blur.coerceIn(0f, 100f) + 5f)).toInt().coerceIn(0, 1000)
+            }
+            layoutAdvancedBinding.colorPickerAdvanced.color = preset.overlayColor
+            onColorPick(preset.overlayColor)
+        }
+
+        layoutAdvancedBinding.buttonPresetSoftDim.setOnClickListener { applyPreset(NightVisualPresets.SOFT_DIM) }
+        layoutAdvancedBinding.buttonPresetDeepNight.setOnClickListener { applyPreset(NightVisualPresets.DEEP_NIGHT) }
+        layoutAdvancedBinding.buttonPresetFrosted.setOnClickListener { applyPreset(NightVisualPresets.FROSTED_GLASS) }
+        layoutAdvancedBinding.buttonPresetAmoled.setOnClickListener { applyPreset(NightVisualPresets.AMOLED_DARK) }
+
         layoutAdvancedBinding.buttonResetAdvanced.setOnClickListener {
             layoutAdvancedBinding.seekBarBrightness.progress = 500
             layoutAdvancedBinding.seekBarContrast.progress = 500
+            layoutAdvancedBinding.seekBarSaturation.progress = 500
+            layoutAdvancedBinding.seekBarWarmth.progress = 500
             layoutAdvancedBinding.seekBarBlur.progress = 0
+            previewView.cropOffsetX = 0f
+            previewView.cropOffsetY = 0f
+            previewView.cropScale = 1f
+            onCropChanged(0f, 0f, 1f)
         }
 
         setPreviewDimension(previewView, 3, 1, 2)
@@ -1026,6 +1552,8 @@ open class MainActivity : AppCompatActivity() {
         // Remove advanced view
         val linearLayout = layoutAdvanced.parent as LinearLayout
         val previewView = linearLayout.findViewWithTag<PreviewView>("previewView")
+        previewView.interactiveFramingEnabled = false
+        previewView.onCropChanged = null
         (previewView.parent as ViewGroup).removeView(previewView)
         linearLayout.removeView(layoutAdvanced)
         linearLayout.orientation = 1 - linearLayout.orientation
@@ -1074,6 +1602,7 @@ open class MainActivity : AppCompatActivity() {
         binding.layoutRoot.visibility = View.VISIBLE
 
         binding.buttonImportWallpaper.isVisible = !DarkWallpaperService.isRunning()
+        syncUiFromPreferences()
 
         DarkWallpaperService.invalidate()
 
@@ -1096,11 +1625,16 @@ open class MainActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         AppLanguageHelper.applyToDefaultLocale()
         super.onConfigurationChanged(newConfig)
+        updateActiveSlotLabel()
+    }
+
+    private fun updateActiveSlotLabel() {
         binding.textStatusDayOrNight.text = getString(
-            if (isDayOrNightMode() == NIGHT) {
-                R.string.status_darkmode_night
-            } else {
-                R.string.status_darkmode_day
+            when (isActiveTimeSlot()) {
+                TimeSlot.DAWN -> R.string.slot_dawn
+                TimeSlot.DAY -> R.string.status_darkmode_day
+                TimeSlot.SUNSET -> R.string.slot_sunset
+                TimeSlot.NIGHT -> R.string.status_darkmode_night
             }
         )
     }
@@ -1138,13 +1672,7 @@ open class MainActivity : AppCompatActivity() {
 
         binding.apply {
 
-            textStatusDayOrNight.text = getString(
-                if (isDayOrNightMode() == NIGHT) {
-                    R.string.status_darkmode_night
-                } else {
-                    R.string.status_darkmode_day
-                }
-            )
+            updateActiveSlotLabel()
 
             textStatusDesiredDimensions.text = getString(
                 R.string.resolution_width_x_height,
@@ -1195,21 +1723,31 @@ open class MainActivity : AppCompatActivity() {
     }
 
     private fun currentDayFile(): File? {
-        return if (imageProvider.getUseColorOnly(DAY, isLockScreenActivity)) {
-            null
-        } else {
-            imageProvider.storeFileLocation(dayOrNight = DAY, isLockScreen = isLockScreenActivity)
+        if (imageProvider.getUseColorOnly(DAY, isLockScreenActivity)) {
+            return null
         }
+        if (preferencesGlobal.slideshowEnabled) {
+            slideshowManager.getCurrentFile(DAY, isLockScreenActivity)?.let { return it }
+        }
+        return imageProvider.storeFileLocation(dayOrNight = DAY, isLockScreen = isLockScreenActivity)
     }
 
     private fun currentNightFile(): File? {
+        if (imageProvider.getUseColorOnly(NIGHT, isLockScreenActivity)) {
+            return null
+        }
+        val useNight = imageProvider.getUseNightWallpaper(isLockScreenActivity)
+        if (preferencesGlobal.slideshowEnabled) {
+            if (useNight) {
+                slideshowManager.getCurrentFile(NIGHT, isLockScreenActivity)?.let { return it }
+            }
+            slideshowManager.getCurrentFile(DAY, isLockScreenActivity)?.let { return it }
+        }
         val dayImageFile =
             imageProvider.storeFileLocation(dayOrNight = DAY, isLockScreen = isLockScreenActivity)
         val nightImageFile =
             imageProvider.storeFileLocation(dayOrNight = NIGHT, isLockScreen = isLockScreenActivity)
-        return if (imageProvider.getUseColorOnly(NIGHT, isLockScreenActivity)) {
-            null
-        } else if (imageProvider.getUseNightWallpaper(isLockScreenActivity) && nightImageFile.exists()) {
+        return if (useNight && nightImageFile.exists()) {
             nightImageFile
         } else {
             dayImageFile
@@ -1353,16 +1891,12 @@ open class MainActivity : AppCompatActivity() {
     }
 
 
-    private fun isDayOrNightMode(): DayOrNight {
-        return when (preferencesGlobal.nightModeTrigger) {
-            NightModeTrigger.TIMERANGE -> {
-                timeIsInTimeRange(preferencesGlobal.nightModeTimeRange)
-            }
+    private fun isActiveTimeSlot(): TimeSlot {
+        return SolarCalculator.resolveActiveTimeSlot(this, preferencesGlobal)
+    }
 
-            else -> {
-                resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            }
-        }
+    private fun isDayOrNightMode(): DayOrNight {
+        return isActiveTimeSlot().toDayOrNight()
     }
 
 
@@ -1400,6 +1934,7 @@ open class MainActivity : AppCompatActivity() {
         }
 
         override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+            if (isSyncingUi) return
             imageProvider.setScrollingMode(isDayOrNight, ScrollingMode.entries[pos])
             DarkWallpaperService.invalidate()
         }

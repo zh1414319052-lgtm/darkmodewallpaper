@@ -86,4 +86,41 @@
     <string name="pref_lux_threshold_key" translatable="false">lux_threshold</string>
     <string name="pref_lux_threshold_default" translatable="false">-1</string>
 
+    <!-- Haoke enhancements -->
+    <string name="pref_saturation_day_key" translatable="false">saturation_day</string>
+    <string name="pref_saturation_night_key" translatable="false">saturation_night</string>
+    <string name="pref_warmth_day_key" translatable="false">warmth_day</string>
+    <string name="pref_warmth_night_key" translatable="false">warmth_night</string>
+
+    <string name="pref_crop_offset_x_day_key" translatable="false">crop_offset_x_day</string>
+    <string name="pref_crop_offset_y_day_key" translatable="false">crop_offset_y_day</string>
+    <string name="pref_crop_scale_day_key" translatable="false">crop_scale_day</string>
+    <string name="pref_crop_offset_x_night_key" translatable="false">crop_offset_x_night</string>
+    <string name="pref_crop_offset_y_night_key" translatable="false">crop_offset_y_night</string>
+    <string name="pref_crop_scale_night_key" translatable="false">crop_scale_night</string>
+
+    <string name="pref_animated_file_dawn_key" translatable="false">animated_file_dawn</string>
+    <string name="pref_animated_file_sunset_key" translatable="false">animated_file_sunset</string>
+
+    <string name="pref_manual_override_mode_key" translatable="false">manual_override_mode</string>
+    <string name="pref_power_save_night_mode_key" translatable="false">power_save_night_mode</string>
+
+    <string name="pref_solar_city_id_key" translatable="false">solar_city_id</string>
+    <string name="pref_solar_latitude_key" translatable="false">solar_latitude</string>
+    <string name="pref_solar_longitude_key" translatable="false">solar_longitude</string>
+
+    <string name="pref_four_slot_use_solar_key" translatable="false">four_slot_use_solar</string>
+    <string name="pref_four_slot_dawn_start_key" translatable="false">four_slot_dawn_start</string>
+    <string name="pref_four_slot_day_start_key" translatable="false">four_slot_day_start</string>
+    <string name="pref_four_slot_sunset_start_key" translatable="false">four_slot_sunset_start</string>
+    <string name="pref_four_slot_night_start_key" translatable="false">four_slot_night_start</string>
+
+    <string name="pref_slideshow_enabled_key" translatable="false">slideshow_enabled</string>
+    <string name="pref_slideshow_interval_minutes_key" translatable="false">slideshow_interval_minutes</string>
+    <string name="pref_slideshow_random_order_key" translatable="false">slideshow_random_order</string>
+
+    <string name="pref_unlock_animation_style_key" translatable="false">unlock_animation_style</string>
+    <string name="pref_unlock_animation_duration_ms_key" translatable="false">unlock_animation_duration_ms</string>
+    <string name="pref_keep_lock_screen_in_memory_key" translatable="false">keep_lock_screen_in_memory</string>
+
 </resources>

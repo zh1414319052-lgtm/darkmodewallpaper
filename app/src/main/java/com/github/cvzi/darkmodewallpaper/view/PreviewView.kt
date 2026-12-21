@@ -1,5 +1,6 @@
 /*  DarkModeLiveWallpaper github.com/cvzi/darkmodewallpaper
     Copyright © 2021 cuzi@openmail.cc
+    Haoke Community Optimization additions Copyright © 2026 Haoke Tools
 
     This file is part of DarkModeLiveWallpaper.
 
@@ -18,18 +19,22 @@
 */
 package com.github.cvzi.darkmodewallpaper.view
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BlendMode
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.util.Log
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
+import androidx.core.graphics.withSave
 import com.github.cvzi.darkmodewallpaper.R
 import com.github.cvzi.darkmodewallpaper.blur
+import com.github.cvzi.darkmodewallpaper.createColorMatrix
 import com.github.cvzi.darkmodewallpaper.loadImageFile
 import com.github.cvzi.darkmodewallpaper.scaleBitmap
 import java.io.File
@@ -40,6 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import kotlin.math.abs
+import kotlin.math.max
 
 class PreviewView @JvmOverloads constructor(
     context: Context,
@@ -58,12 +64,6 @@ class PreviewView @JvmOverloads constructor(
     private val overlayPaint = Paint()
     private val textPaint = Paint()
     private val bitmapPaint = Paint()
-    private val colorMatrixArray = floatArrayOf(
-        1f, 0f, 0f, 0f, 0f,
-        0f, 1f, 0f, 0f, 0f,
-        0f, 0f, 1f, 0f, 0f,
-        0f, 0f, 0f, 1f, 0f
-    )
     private val clippingPaint = Paint()
     private var bitmap: Bitmap? = null
     private var cachedBlurBitmap: Bitmap? = null
@@ -79,6 +79,29 @@ class PreviewView @JvmOverloads constructor(
     var scaledScreenHeight: Int? = 0
 
     private var shouldScroll = true
+
+    /** Enable interactive single-finger pan & two-finger pinch zoom framing */
+    var interactiveFramingEnabled: Boolean = false
+    var onCropChanged: ((offsetX: Float, offsetY: Float, scale: Float) -> Unit)? = null
+
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
+    private var isDragging = false
+
+    private val scaleGestureDetector = ScaleGestureDetector(
+        context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (!interactiveFramingEnabled) return false
+                val nextScale = (cropScale * detector.scaleFactor).coerceIn(1f, 3f)
+                if (abs(nextScale - cropScale) > 0.002f) {
+                    cropScale = nextScale
+                    onCropChanged?.invoke(cropOffsetX, cropOffsetY, cropScale)
+                }
+                return true
+            }
+        }
+    )
 
     init {
         overlayPaint.style = Paint.Style.FILL
@@ -102,10 +125,42 @@ class PreviewView @JvmOverloads constructor(
             invalidate()
         }
 
-    var brightness = 1f
+    var brightness = 0f
         set(value) {
             field = value
             updateColorMatrix()
+            invalidate()
+        }
+
+    var saturation = 1f
+        set(value) {
+            field = value.coerceIn(0f, 2f)
+            updateColorMatrix()
+            invalidate()
+        }
+
+    var warmth = 0f
+        set(value) {
+            field = value.coerceIn(-1f, 1f)
+            updateColorMatrix()
+            invalidate()
+        }
+
+    var cropOffsetX = 0f
+        set(value) {
+            field = value.coerceIn(-1f, 1f)
+            invalidate()
+        }
+
+    var cropOffsetY = 0f
+        set(value) {
+            field = value.coerceIn(-1f, 1f)
+            invalidate()
+        }
+
+    var cropScale = 1f
+        set(value) {
+            field = value.coerceIn(1f, 3f)
             invalidate()
         }
 
@@ -140,6 +195,52 @@ class PreviewView @JvmOverloads constructor(
             errorLoadingFile = null
             loadFile()
         }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!interactiveFramingEnabled) {
+            return super.onTouchEvent(event)
+        }
+        parent?.requestDisallowInterceptTouchEvent(true)
+        scaleGestureDetector.onTouchEvent(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                lastTouchX = event.x
+                lastTouchY = event.y
+                isDragging = true
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!scaleGestureDetector.isInProgress && isDragging && event.pointerCount == 1) {
+                    val dx = event.x - lastTouchX
+                    val dy = event.y - lastTouchY
+                    lastTouchX = event.x
+                    lastTouchY = event.y
+                    val bm = bitmap?.takeUnless { it.isRecycled }
+                    val slackX = if (bm != null) max(width * 0.25f, (bm.width * cropScale - width) * 0.5f) else width * 0.25f
+                    val slackY = if (bm != null) max(height * 0.25f, (bm.height * cropScale - height) * 0.5f) else height * 0.25f
+                    cropOffsetX = (cropOffsetX + dx / max(1f, slackX)).coerceIn(-1f, 1f)
+                    cropOffsetY = (cropOffsetY + dy / max(1f, slackY)).coerceIn(-1f, 1f)
+                    onCropChanged?.invoke(cropOffsetX, cropOffsetY, cropScale)
+                }
+                return true
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                val nextIndex = if (event.actionIndex == 0) 1 else 0
+                if (nextIndex < event.pointerCount) {
+                    lastTouchX = event.getX(nextIndex)
+                    lastTouchY = event.getY(nextIndex)
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                isDragging = false
+                parent?.requestDisallowInterceptTouchEvent(false)
+                return true
+            }
+        }
+        return true
+    }
 
     private fun clearCachedBlur() {
         val old = cachedBlurBitmap
@@ -193,20 +294,7 @@ class PreviewView @JvmOverloads constructor(
     }
 
     private fun updateColorMatrix() {
-        /*  r  g  b  a  _
-            c, 0, 0, 0, b,
-            0, c, 0, 0, b,
-            0, 0, c, 0, b,
-            0, 0, 0, 1, 0
-         */
-        val b = (brightness - contrast) / 2f
-        colorMatrixArray[0] = contrast
-        colorMatrixArray[4] = b
-        colorMatrixArray[6] = contrast
-        colorMatrixArray[9] = b
-        colorMatrixArray[12] = contrast
-        colorMatrixArray[14] = b
-        bitmapPaint.colorFilter = ColorMatrixColorFilter(colorMatrixArray)
+        bitmapPaint.colorFilter = createColorMatrix(brightness, contrast, saturation, warmth)
     }
 
     private fun loadFile() {
@@ -360,12 +448,25 @@ class PreviewView @JvmOverloads constructor(
             } else {
                 currentBitmap
             }
-            canvas.drawBitmap(
-                drawBm,
-                -0.5f * (drawBm.width - width),
-                -0.5f * (drawBm.height - height),
-                bitmapPaint
-            )
+            val scaledW = drawBm.width * cropScale
+            val scaledH = drawBm.height * cropScale
+            val slackX = max(0f, (scaledW - width) * 0.5f)
+            val slackY = max(0f, (scaledH - height) * 0.5f)
+            val panX = cropOffsetX * slackX
+            val panY = cropOffsetY * slackY
+
+            canvas.withSave {
+                translate(panX, panY)
+                if (cropScale > 1.001f) {
+                    scale(cropScale, cropScale, width * 0.5f, height * 0.5f)
+                }
+                drawBitmap(
+                    drawBm,
+                    -0.5f * (drawBm.width - width),
+                    -0.5f * (drawBm.height - height),
+                    bitmapPaint
+                )
+            }
         }
         if (currentBitmap == null && file == null) {
             overlayPaint.color = overlayPaint.color or 0xFF000000.toInt()

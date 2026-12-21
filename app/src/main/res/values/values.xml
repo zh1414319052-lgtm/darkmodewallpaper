@@ -13,6 +13,15 @@
     <string name="file_name_gif_day_lock_wallpaper" translatable="false">lock_day.gif</string>
     <string name="file_name_gif_night_lock_wallpaper" translatable="false">lock_night.gif</string>
 
+    <string name="file_name_dawn_wallpaper" translatable="false">dawn.webp</string>
+    <string name="file_name_sunset_wallpaper" translatable="false">sunset.webp</string>
+    <string name="file_name_dawn_lock_wallpaper" translatable="false">lock_dawn.webp</string>
+    <string name="file_name_sunset_lock_wallpaper" translatable="false">lock_sunset.webp</string>
+    <string name="file_name_gif_dawn_wallpaper" translatable="false">dawn.gif</string>
+    <string name="file_name_gif_sunset_wallpaper" translatable="false">sunset.gif</string>
+    <string name="file_name_gif_dawn_lock_wallpaper" translatable="false">lock_dawn.gif</string>
+    <string name="file_name_gif_sunset_lock_wallpaper" translatable="false">lock_sunset.gif</string>
+
     <string name="button_reset_contrast_brightness" translatable="false">⚖️</string>
     <!-- For example: 720x1080 -->
     <string name="resolution_width_x_height" translatable="false">%1$dx%2$d</string>
@@ -21,6 +30,29 @@
         <item>@string/scrolling_mode_value_on</item>
         <item>@string/scrolling_mode_value_off</item>
         <item>@string/scrolling_mode_value_inverse</item>
+    </string-array>
+    <string-array name="night_mode_trigger_values">
+        <item>@string/night_mode_trigger_follow_system</item>
+        <item>@string/night_mode_trigger_time_range</item>
+        <item>@string/night_mode_trigger_solar</item>
+        <item>@string/night_mode_trigger_four_slot</item>
+    </string-array>
+    <string-array name="manual_override_values">
+        <item>@string/override_auto</item>
+        <item>@string/override_force_day</item>
+        <item>@string/override_force_night</item>
+    </string-array>
+    <string-array name="unlock_animation_style_values">
+        <item>@string/unlock_anim_crossfade</item>
+        <item>@string/unlock_anim_zoom_out</item>
+        <item>@string/unlock_anim_blur_dissolve</item>
+    </string-array>
+    <string-array name="slideshow_interval_values">
+        <item>@string/slideshow_interval_unlock</item>
+        <item>@string/slideshow_interval_15m</item>
+        <item>@string/slideshow_interval_1h</item>
+        <item>@string/slideshow_interval_6h</item>
+        <item>@string/slideshow_interval_24h</item>
     </string-array>
 
     <string name="about_license" translatable="false"><![CDATA[<br>

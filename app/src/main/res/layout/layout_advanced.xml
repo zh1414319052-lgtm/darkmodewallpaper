@@ -37,10 +37,65 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
+        <TextView
+            android:id="@+id/textFramingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="4dp"
+            android:text="@string/framing_drag_pinch_hint"
+            android:textSize="11sp" />
+
+        <!-- One-tap visual presets -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/buttonPresetSoftDim"
+                    style="?android:attr/buttonBarButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:text="@string/preset_soft_dim"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/buttonPresetDeepNight"
+                    style="?android:attr/buttonBarButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:text="@string/preset_deep_night"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/buttonPresetFrosted"
+                    style="?android:attr/buttonBarButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:text="@string/preset_frosted_glass"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/buttonPresetAmoled"
+                    style="?android:attr/buttonBarButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:text="@string/preset_amoled_dark"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -72,14 +127,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:labelFor="@id/seekBarBrightness"
-                        android:minWidth="56dp"
+                        android:minWidth="60dp"
                         android:text="@string/seek_bar_brightness"
                         android:textSize="12sp" />
 
                     <SeekBar
                         android:id="@+id/seekBarBrightness"
                         android:layout_width="0dp"
-                        android:layout_height="36dp"
+                        android:layout_height="34dp"
                         android:layout_weight="1" />
                 </LinearLayout>
 
@@ -93,14 +148,56 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:labelFor="@id/seekBarContrast"
-                        android:minWidth="56dp"
+                        android:minWidth="60dp"
                         android:text="@string/seek_bar_contrast"
                         android:textSize="12sp" />
 
                     <SeekBar
                         android:id="@+id/seekBarContrast"
                         android:layout_width="0dp"
-                        android:layout_height="36dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@id/seekBarSaturation"
+                        android:minWidth="60dp"
+                        android:text="@string/seek_bar_saturation"
+                        android:textSize="12sp" />
+
+                    <SeekBar
+                        android:id="@+id/seekBarSaturation"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@id/seekBarWarmth"
+                        android:minWidth="60dp"
+                        android:text="@string/seek_bar_warmth"
+                        android:textSize="12sp" />
+
+                    <SeekBar
+                        android:id="@+id/seekBarWarmth"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
                         android:layout_weight="1" />
                 </LinearLayout>
 
@@ -115,14 +212,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:labelFor="@id/seekBarBlur"
-                        android:minWidth="56dp"
+                        android:minWidth="60dp"
                         android:text="@string/seek_bar_blur"
                         android:textSize="12sp" />
 
                     <SeekBar
                         android:id="@+id/seekBarBlur"
                         android:layout_width="0dp"
-                        android:layout_height="36dp"
+                        android:layout_height="34dp"
                         android:layout_weight="1" />
                 </LinearLayout>
             </LinearLayout>

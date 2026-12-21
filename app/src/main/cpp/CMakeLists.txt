@@ -70,6 +70,9 @@ add_library(# Sets the name of the library.
         Utils.cpp
         ${ASM_SOURCES})
 
+# Avoid embedding host machine absolute build paths (__FILE__ / debug prefix) into shipped .so binaries
+target_compile_options(renderscript-toolkit PRIVATE "-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=cpp")
+
 # Searches for a specified prebuilt library and stores the path as a
 # variable. Because CMake includes system libraries in the search path by
 # default, you only need to specify the name of the public NDK library

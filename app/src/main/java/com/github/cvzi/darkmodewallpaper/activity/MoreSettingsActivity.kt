@@ -136,6 +136,16 @@ class MoreSettingsActivity : AppCompatActivity() {
                 DarkWallpaperService.enableSoftReferencesCache(isChecked)
             }
 
+            toggleButtonKeepLockMemory.setOnCheckedChangeListener { _, isChecked ->
+                preferencesGlobal.keepLockScreenInMemory = isChecked
+                DarkWallpaperService.setKeepLockScreenInMemory(isChecked)
+            }
+
+            toggleButtonPowerSaveNight.setOnCheckedChangeListener { _, isChecked ->
+                preferencesGlobal.powerSaveNightMode = isChecked
+                DarkWallpaperService.updateNightMode()
+            }
+
             buttonInsertCurrent.setOnClickListener {
                 CoroutineScope(Dispatchers.Default).launch {
                     val colors = WallpaperManager.getInstance(this@MoreSettingsActivity)
@@ -434,6 +444,8 @@ class MoreSettingsActivity : AppCompatActivity() {
                 preferencesGlobal.notifyColorsImmediatelyAfterUnlock
             toggleButtonNotifyColors.isChecked = preferencesGlobal.notifyColors
             toggleButtonClearMemory.isChecked = preferencesGlobal.autoClearMemory
+            toggleButtonKeepLockMemory.isChecked = preferencesGlobal.keepLockScreenInMemory
+            toggleButtonPowerSaveNight.isChecked = preferencesGlobal.powerSaveNightMode
 
             updateCustomColorToggles()
 
