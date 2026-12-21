@@ -112,11 +112,11 @@
     <string name="night_mode_trigger">夜间切换方式：</string>
     <string name="night_mode_trigger_follow_system">跟随系统</string>
     <string name="night_mode_trigger_time_range">定时切换</string>
-    <string name="zoom_effect">缩放动画：</string>
+    <string name="zoom_effect">缩放动画</string>
     <string name="zoom_effect_description">在 Android 11 及以上系统中，下拉通知栏或进入多任务视图时，壁纸会呈现轻微缩放动效。</string>
-    <string name="seek_bar_brightness">亮度：</string>
-    <string name="seek_bar_contrast">对比度：</string>
-    <string name="seek_bar_blur">模糊：</string>
+    <string name="seek_bar_brightness">亮度</string>
+    <string name="seek_bar_contrast">对比度</string>
+    <string name="seek_bar_blur">模糊</string>
     <string name="button_reset_advanced_description">重置亮度、对比度与模糊</string>
     <string name="scrolling_mode">壁纸滚动：</string>
     <string name="scrolling_mode_value_automatic">自动</string>
@@ -329,4 +329,5 @@
     <string name="haoke_update_later">稍后提醒</string>
     <string name="haoke_update_ignore">忽略此版本</string>
 
+    <string name="editorial_profiles_short">方案与备份</string>
 </resources>

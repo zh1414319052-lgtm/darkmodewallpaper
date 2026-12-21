@@ -113,11 +113,11 @@
     <string name="night_mode_trigger">Night mode trigger:</string>
     <string name="night_mode_trigger_follow_system">Follow system</string>
     <string name="night_mode_trigger_time_range">Time range</string>
-    <string name="zoom_effect">Zoom effect:</string>
+    <string name="zoom_effect">Zoom effect</string>
     <string name="zoom_effect_description">On Android 11+, a \"zoom in\" animation happens when you pull down the notification shade or open the recent apps overview.</string>
-    <string name="seek_bar_brightness">Brightness:</string>
-    <string name="seek_bar_contrast">Contrast:</string>
-    <string name="seek_bar_blur">Blur:</string>
+    <string name="seek_bar_brightness">Brightness</string>
+    <string name="seek_bar_contrast">Contrast</string>
+    <string name="seek_bar_blur">Blur</string>
     <string name="button_reset_advanced_description">Reset brightness, contrast, and blur</string>
     <string name="scrolling_mode">Scrolling:</string>
     <string name="scrolling_mode_value_automatic">Auto</string>
@@ -332,4 +332,5 @@ If you notice flickering, set this option to \"Wait\" so colors are sent once yo
     <string name="haoke_update_later">Remind Later</string>
     <string name="haoke_update_ignore">Ignore Version</string>
 
+    <string name="editorial_profiles_short">Profiles</string>
 </resources>

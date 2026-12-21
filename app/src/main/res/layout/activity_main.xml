@@ -1465,7 +1465,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="@string/profiles_backup_title"
+                                android:text="@string/editorial_profiles_short"
                                 android:textColor="@color/editorial_text_primary"
                                 android:textSize="13.5sp"
                                 android:textStyle="bold" />

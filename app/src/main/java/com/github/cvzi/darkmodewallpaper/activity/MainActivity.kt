@@ -93,8 +93,6 @@ import com.github.cvzi.darkmodewallpaper.createTimePicker
 import com.github.cvzi.darkmodewallpaper.databinding.ActivityMainBinding
 import com.github.cvzi.darkmodewallpaper.databinding.DialogAdvancedBinding
 import com.github.cvzi.darkmodewallpaper.databinding.LayoutAdvancedBinding
-import com.github.cvzi.darkmodewallpaper.disableFullScreen
-import com.github.cvzi.darkmodewallpaper.enableFullScreen
 import com.github.cvzi.darkmodewallpaper.getScreenSize
 import com.github.cvzi.darkmodewallpaper.imageChooserIntent
 import com.github.cvzi.darkmodewallpaper.imagePickIntent
@@ -128,6 +126,7 @@ open class MainActivity : AppCompatActivity() {
         private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
         var originalDesiredWidth = -1
         var originalDesiredHeight = -1
+        private var hasPromptedInitialImport = false
     }
 
     protected lateinit var preferencesGlobal: Preferences
@@ -488,11 +487,14 @@ open class MainActivity : AppCompatActivity() {
             intent.type?.startsWith("image/") == true
         ) {
             handleSendToAction(intent)
-        } else if (!imageProvider.storeFileLocation(
+        } else if (savedInstanceState == null &&
+            !hasPromptedInitialImport &&
+            !imageProvider.storeFileLocation(
                 dayOrNight = DAY, isLockScreen = isLockScreenActivity
             ).exists() && !DarkWallpaperService.isRunning() && !isLockScreenActivity &&
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
         ) {
+            hasPromptedInitialImport = true
             askToImport()
         }
     }
@@ -1359,7 +1361,6 @@ open class MainActivity : AppCompatActivity() {
             revertAdvancedLayout()
         }
         activeAdvancedDayOrNight = dayOrNight
-        enableFullScreen()
 
         val cardView = if (dayOrNight == DAY) binding.cardViewDay else binding.cardViewNight
         val otherCard = if (dayOrNight == DAY) binding.cardViewNight else binding.cardViewDay
@@ -1376,6 +1377,7 @@ open class MainActivity : AppCompatActivity() {
 
         val advBinding = LayoutAdvancedBinding.inflate(layoutInflater, cardView, true)
         activeAdvancedBinding = advBinding
+        advBinding.root.applySystemBarsPadding(applyTop = false, applyBottom = true)
 
         advBinding.textAdvancedHeading.setText(
             if (dayOrNight == DAY) R.string.editorial_day_wallpaper else R.string.editorial_night_wallpaper
@@ -1579,7 +1581,6 @@ open class MainActivity : AppCompatActivity() {
         binding.cardViewSecondaryTools.isVisible = true
         binding.bottomActionBar.isVisible = true
 
-        disableFullScreen()
         applyEditorialSystemBars()
 
         activeAdvancedDayOrNight = null
